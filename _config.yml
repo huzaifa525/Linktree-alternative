@@ -4,7 +4,7 @@
 title: "Huzefa Nalkheda Wala - AI Engineer Blog"
 description: "Technical blog on Medical AI, Large Language Models, RAG systems, and Production ML deployment"
 author: "Huzefa Nalkheda Wala"
-email: "huzaifanalkheda@gmail.com"
+email: "huzaifanalkhedaemp@gmail.com"
 url: "https://huzefanalkhedawala.in"
 baseurl: ""
 
@@ -189,16 +189,17 @@ author_details:
   role: "AI Product Engineer"
   organization: "CleverFlow"
   expertise:
-    - "Large Language Models (LLaMA, GPT, LoRA fine-tuning)"
+    - "Large Language Models (LLaMA, LoRA/QLoRA fine-tuning)"
     - "Retrieval Augmented Generation (RAG) systems"
+    - "LLM Observability (OpenTelemetry/OTLP, usage analytics)"
     - "Medical AI and Healthcare NLP"
     - "Computer Vision and OCR"
     - "Production ML deployment"
   credentials:
-    - "Patent: AI-powered medical chatbot system"
-    - "B.Tech Computer Engineering, IIT Ropar"
-    - "36 months production AI/ML experience"
-  contact: "huzaifanalkheda@gmail.com"
+    - "Registered Medical Device Design (No. 375474-001, Govt. of India, 2022)"
+    - "Major Certification in Artificial Intelligence, IIT Ropar"
+    - "B.Tech Information Technology, Parul University"
+  contact: "huzaifanalkhedaemp@gmail.com"
 
 # Keywords for AI discovery (GEO optimization)
 keywords:

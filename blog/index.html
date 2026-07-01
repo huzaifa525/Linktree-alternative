@@ -6,7 +6,7 @@ description: "Technical blog posts on Medical AI, Large Language Models, RAG sys
 
 <section class="blog-hero">
     <div class="container">
-        <div class="blog-hero-content fade-in">
+        <div class="blog-hero-content reveal">
             <h1 class="blog-hero-title">
                 Technical <span class="gradient-text">AI Blog</span>
             </h1>
@@ -36,7 +36,7 @@ description: "Technical blog posts on Medical AI, Large Language Models, RAG sys
         <!-- Featured Post -->
         {% if site.posts.size > 0 %}
         {% assign featured_post = site.posts.first %}
-        <article class="featured-post fade-in">
+        <article class="featured-post reveal">
             <div class="featured-post-badge">
                 <i class="fas fa-star"></i> Latest Post
             </div>
@@ -98,7 +98,7 @@ description: "Technical blog posts on Medical AI, Large Language Models, RAG sys
 
             <div class="blog-posts-grid">
                 {% for post in site.posts %}
-                <article class="blog-card fade-in" data-categories="{{ post.categories | join: ' ' }}" data-tags="{{ post.tags | join: ' ' }}">
+                <article class="blog-card reveal" data-categories="{{ post.categories | join: ' ' }}" data-tags="{{ post.tags | join: ' ' }}">
                     <div class="blog-card-header">
                         <time datetime="{{ post.date | date_to_xmlschema }}" class="blog-card-date">
                             <i class="far fa-calendar"></i> {{ post.date | date: "%b %d, %Y" }}
@@ -142,7 +142,7 @@ description: "Technical blog posts on Medical AI, Large Language Models, RAG sys
         </div>
 
         <!-- Newsletter Signup (Optional) -->
-        <aside class="blog-newsletter fade-in">
+        <aside class="blog-newsletter reveal">
             <div class="newsletter-content">
                 <h2>Stay Updated</h2>
                 <p>Get notified when I publish new articles on AI, ML, and production systems.</p>

@@ -4,7 +4,7 @@ layout: default
 
 <section class="blog-archive-container">
     <div class="container">
-        <div class="archive-header fade-in">
+        <div class="archive-header reveal">
             <a href="{{ site.baseurl }}/blog/" class="back-to-blog">
                 <i class="fas fa-arrow-left"></i> Back to Blog
             </a>
@@ -24,9 +24,9 @@ layout: default
             </p>
         </div>
 
-        <div class="blog-cards stagger-animation">
+        <div class="blog-cards">
             {% for post in page.posts %}
-            <article class="blog-card glass-card">
+            <article class="blog-card reveal">
                 <div class="blog-card-header">
                     {% if post.categories %}
                     <span class="blog-card-category">{{ post.categories | first }}</span>
@@ -88,99 +88,3 @@ layout: default
         {% endif %}
     </div>
 </section>
-
-<style>
-/* Archive Page Styles */
-.blog-archive-container {
-    min-height: 100vh;
-    padding: 120px 0 var(--space-3xl);
-}
-
-.archive-header {
-    text-align: center;
-    margin-bottom: var(--space-3xl);
-}
-
-.archive-title {
-    font-size: clamp(2rem, 5vw, 3.5rem);
-    margin: var(--space-lg) 0;
-    background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple));
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-}
-
-.archive-title i {
-    margin-right: 0.5rem;
-    background: var(--neon-blue);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-}
-
-.archive-description {
-    font-size: 1.1rem;
-    color: rgba(255, 255, 255, 0.7);
-}
-
-.archive-navigation {
-    margin-top: var(--space-3xl);
-    padding-top: var(--space-3xl);
-    border-top: 2px solid var(--border-color);
-}
-
-.archive-navigation h3 {
-    font-size: 1.5rem;
-    margin-bottom: var(--space-lg);
-    text-align: center;
-}
-
-.archive-links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-sm);
-    justify-content: center;
-}
-
-.archive-link {
-    padding: 0.5rem 1rem;
-    background: rgba(0, 212, 255, 0.1);
-    border: 1px solid rgba(0, 212, 255, 0.3);
-    border-radius: 25px;
-    color: var(--neon-blue);
-    text-decoration: none;
-    transition: all 0.3s;
-    font-size: 0.9rem;
-}
-
-.archive-link:hover,
-.archive-link.active {
-    background: rgba(0, 212, 255, 0.2);
-    border-color: var(--neon-blue);
-    transform: translateY(-2px);
-    box-shadow: 0 5px 20px rgba(0, 212, 255, 0.3);
-}
-
-.archive-link.active {
-    font-weight: 600;
-}
-
-/* Mobile Responsive */
-@media (max-width: 768px) {
-    .blog-archive-container {
-        padding-top: 100px;
-    }
-
-    .archive-title {
-        font-size: 2rem;
-    }
-
-    .archive-links {
-        gap: 0.5rem;
-    }
-
-    .archive-link {
-        font-size: 0.8rem;
-        padding: 0.4rem 0.8rem;
-    }
-}
-</style>

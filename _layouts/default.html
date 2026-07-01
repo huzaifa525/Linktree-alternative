@@ -3,104 +3,73 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ page.title }} - Huzefa Nalkheda Wala</title>
+    <title>{{ page.title }} — Huzefa Nalkheda Wala</title>
 
-    <!-- SEO Meta Tags -->
     <meta name="description" content="{{ page.description | default: site.description }}">
     <meta name="author" content="{{ page.author | default: site.author }}">
-    <meta name="keywords" content="{{ page.tags | join: ', ' }}{{ site.keywords | join: ', ' }}">
+    <meta name="theme-color" content="#1a1014">
 
-    <!-- Enhanced GEO Tags for AI Search Engines -->
-    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
-    <meta name="googlebot" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
-    <meta name="bingbot" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
-    <meta name="AI:expertise" content="{{ site.author_details.expertise | join: ', ' }}">
-    <meta name="AI:role" content="{{ site.author_details.role }}">
-    <meta name="AI:organization" content="{{ site.author_details.organization }}">
-    <meta name="citation:author" content="{{ site.author }}">
-    <meta name="citation:title" content="{{ page.title }}">
-    <meta name="citation:publication_date" content="{{ page.date | date_to_xmlschema }}">
-
-    <!-- Open Graph (Enhanced) -->
+    <!-- Open Graph -->
     <meta property="og:title" content="{{ page.title }} | {{ site.title }}">
     <meta property="og:description" content="{{ page.description | default: site.description | truncate: 160 }}">
     <meta property="og:type" content="{% if page.layout == 'post' %}article{% else %}website{% endif %}">
     <meta property="og:url" content="{{ site.url }}{{ page.url }}">
     <meta property="og:image" content="{{ site.url }}{% if page.image %}{{ page.image }}{% else %}/huzefa.jpg{% endif %}">
-    <meta property="og:image:width" content="1200">
-    <meta property="og:image:height" content="630">
     <meta property="og:site_name" content="{{ site.title }}">
-    <meta property="og:locale" content="en_US">
     {% if page.layout == 'post' %}
     <meta property="article:published_time" content="{{ page.date | date_to_xmlschema }}">
     <meta property="article:modified_time" content="{{ page.last_modified_at | default: page.date | date_to_xmlschema }}">
     <meta property="article:author" content="{{ page.author | default: site.author }}">
-    {% for tag in page.tags %}
-    <meta property="article:tag" content="{{ tag }}">
-    {% endfor %}
+    {% for tag in page.tags %}<meta property="article:tag" content="{{ tag }}">{% endfor %}
     {% endif %}
 
-    <!-- Twitter Card (Enhanced) -->
+    <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:site" content="@{{ site.twitter.username }}">
-    <meta name="twitter:creator" content="@{{ site.twitter.username }}">
     <meta name="twitter:title" content="{{ page.title }} | {{ site.title }}">
     <meta name="twitter:description" content="{{ page.description | default: site.description | truncate: 160 }}">
     <meta name="twitter:image" content="{{ site.url }}{% if page.image %}{{ page.image }}{% else %}/huzefa.jpg{% endif %}">
-    <meta name="twitter:image:alt" content="{{ page.title }}">
-    <meta name="twitter:label1" content="Written by">
-    <meta name="twitter:data1" content="{{ page.author | default: site.author }}">
-    {% if page.layout == 'post' %}
-    <meta name="twitter:label2" content="Reading time">
-    <meta name="twitter:data2" content="{{ content | number_of_words | divided_by: 200 | plus: 1 }} min read">
-    {% endif %}
 
-    <!-- Additional SEO -->
     <link rel="canonical" href="{{ site.url }}{{ page.url }}">
     <link rel="alternate" type="application/rss+xml" title="{{ site.title }}" href="{{ site.url }}/feed.xml">
-    <meta name="theme-color" content="#00d4ff">
-
-    <!-- Favicon -->
     <link rel="icon" type="image/svg+xml" href="{{ site.baseurl }}/favicon.svg">
+    <link rel="apple-touch-icon" href="{{ site.baseurl }}/huzefa.jpg">
 
-    <!-- Stylesheets -->
-    <link rel="stylesheet" href="{{ site.baseurl }}/styles.css">
+    <!-- Fonts: editorial serif + clean sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+    <!-- Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
-    <!-- Three.js + GSAP -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    <!-- Styles -->
+    <link rel="stylesheet" href="{{ site.baseurl }}/portfolio.css">
+    <link rel="stylesheet" href="{{ site.baseurl }}/blog.css">
 
-    <!-- Syntax Highlighting -->
+    <!-- Syntax highlighting -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 
-    <!-- Jekyll SEO Tag (loads JSON-LD structured data automatically) -->
+    <!-- Jekyll SEO Tag -->
     {% seo %}
 </head>
 <body>
-    <!-- Scroll Progress Bar -->
-    <div class="scroll-progress"></div>
+    <div class="progress" aria-hidden="true"></div>
 
-    <!-- Three.js Canvas for 3D Background -->
-    <canvas id="webgl-canvas"></canvas>
-
-    <!-- Centered Glass Navigation -->
-    <nav class="glass-nav" role="navigation" aria-label="Main navigation">
-        <div class="glass-nav-container">
-            <a href="{{ site.baseurl }}/" class="nav-logo">HN</a>
-            <ul class="glass-nav-links">
+    <!-- Navigation -->
+    <nav class="nav" role="navigation" aria-label="Main">
+        <div class="nav-inner">
+            <a href="{{ site.baseurl }}/" class="nav-logo"><span class="mark">HN</span> Huzefa</a>
+            <ul class="nav-links">
                 <li><a href="{{ site.baseurl }}/#about">About</a></li>
-                <li><a href="{{ site.baseurl }}/#projects">Projects</a></li>
-                <li><a href="{{ site.baseurl }}/#skills">Skills</a></li>
-                <li><a href="{{ site.baseurl }}/blog/">Blog</a></li>
-                <li><a href="{{ site.baseurl }}/#research">Research</a></li>
+                <li><a href="{{ site.baseurl }}/#work">Work</a></li>
+                <li><a href="{{ site.baseurl }}/#expertise">Expertise</a></li>
+                <li><a href="{{ site.baseurl }}/blog/">Writing</a></li>
+                <li><a href="{{ site.baseurl }}/#experience">Journey</a></li>
                 <li><a href="{{ site.baseurl }}/#contact">Contact</a></li>
             </ul>
-            <button class="mobile-toggle" aria-label="Toggle menu" aria-expanded="false">
-                <i class="fas fa-bars"></i>
-            </button>
+            <button class="nav-toggle" aria-label="Toggle menu" aria-expanded="false"><i class="fas fa-bars"></i></button>
         </div>
     </nav>
 
@@ -110,53 +79,47 @@
     </main>
 
     <!-- Footer -->
-    <footer class="footer-bottom">
+    <footer class="footer">
         <div class="container">
-            <div class="footer-content-wrapper">
-                <div class="footer-left">
-                    <div class="footer-logo">HUZEFA NALKHEDA WALA</div>
-                    <p class="footer-tagline">AI Product Engineer • Medical AI Researcher</p>
+            <div class="footer-top">
+                <div>
+                    <div class="footer-logo">Huzefa Nalkheda Wala</div>
+                    <p class="footer-tag">AI Product Engineer · Medical AI Researcher</p>
                 </div>
-                <div class="footer-links">
-                    <div class="footer-column">
-                        <h4>Quick Links</h4>
+                <div class="footer-cols">
+                    <div class="footer-col">
+                        <h4>Explore</h4>
                         <a href="{{ site.baseurl }}/#about">About</a>
-                        <a href="{{ site.baseurl }}/#projects">Projects</a>
-                        <a href="{{ site.baseurl }}/#skills">Skills</a>
-                        <a href="{{ site.baseurl }}/blog/">Blog</a>
+                        <a href="{{ site.baseurl }}/#work">Work</a>
+                        <a href="{{ site.baseurl }}/#expertise">Expertise</a>
+                        <a href="{{ site.baseurl }}/blog/">Writing</a>
                     </div>
-                    <div class="footer-column">
+                    <div class="footer-col">
                         <h4>Connect</h4>
-                        <a href="https://github.com/huzaifa525" target="_blank"><i class="fab fa-github"></i> GitHub</a>
-                        <a href="https://linkedin.com/in/huzefanalkheda" target="_blank"><i class="fab fa-linkedin"></i> LinkedIn</a>
-                        <a href="https://huggingface.co/huzaifa525" target="_blank"><i class="fas fa-face-smile"></i> HuggingFace</a>
+                        <a href="https://github.com/huzaifa525" target="_blank" rel="noopener noreferrer">GitHub</a>
+                        <a href="https://www.linkedin.com/in/huzefanalkheda/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+                        <a href="https://huggingface.co/huzaifa525" target="_blank" rel="noopener noreferrer">Hugging Face</a>
                     </div>
-                    <div class="footer-column">
+                    <div class="footer-col">
                         <h4>Resources</h4>
-                        <a href="{{ site.baseurl }}/llms.txt">llms.txt</a>
-                        <a href="https://medium.com/@huzefanalkheda" target="_blank">Medium Blog</a>
-                        <a href="mailto:huzaifanalkheda@gmail.com">Email</a>
+                        <a href="{{ site.baseurl }}/feed.xml">RSS Feed</a>
+                        <a href="https://medium.com/@huzefanalkheda" target="_blank" rel="noopener noreferrer">Medium</a>
+                        <a href="mailto:huzaifanalkhedaemp@gmail.com">Email</a>
                     </div>
                 </div>
             </div>
-            <div class="footer-glass-divider"></div>
-            <div class="footer-bottom-bar">
+            <div class="footer-bottom">
                 <p>&copy; 2025 Huzefa Nalkheda Wala. All rights reserved.</p>
-                <div class="footer-badges">
-                    <span class="footer-badge">PyTorch</span>
-                    <span class="footer-badge">LangChain</span>
-                    <span class="footer-badge">FastAPI</span>
-                </div>
+                <p>Built with intent — LLMs · RAG · Healthcare AI</p>
             </div>
         </div>
     </footer>
 
     <!-- Scripts -->
-    <script src="{{ site.baseurl }}/scripts.js"></script>
+    <script src="{{ site.baseurl }}/portfolio.js"></script>
     <script>
-        // Initialize syntax highlighting for code blocks
-        document.addEventListener('DOMContentLoaded', () => {
-            hljs.highlightAll();
+        document.addEventListener('DOMContentLoaded', function () {
+            if (window.hljs) { document.querySelectorAll('pre code').forEach(function (b) { hljs.highlightElement(b); }); }
         });
     </script>
 </body>
