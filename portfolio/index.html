@@ -411,7 +411,10 @@ html.js .reveal.in{opacity:1;transform:none}
         <span class="eyebrow" style="justify-content:center">Let's build</span>
         <h2>Building in AI, MedTech or deep tech?</h2>
         <p>I'm always up for a conversation about products worth building.</p>
-        <div class="mail"><span id="email">huzaifanalkhedaemp@gmail.com</span><button class="copy-btn" id="copy">copy</button></div>
+        <div class="cta-row" style="justify-content:center;margin-top:28px">
+          <a href="mailto:huzaifanalkhedaemp@gmail.com" class="btn btn-primary">Get in touch</a>
+          <a href="https://www.linkedin.com/in/huzefanalkheda/" target="_blank" rel="noopener" class="btn btn-ghost">Connect on LinkedIn</a>
+        </div>
       </div>
       <div class="foot-bottom">
         <span>© 2026 Huzefa Nalkheda Wala</span>
@@ -448,15 +451,6 @@ html.js .reveal.in{opacity:1;transform:none}
   var els=document.querySelectorAll(".reveal");
   if(!("IntersectionObserver" in window)){els.forEach(function(e){e.classList.add("in")});}
   else{var io=new IntersectionObserver(function(en){en.forEach(function(x){if(x.isIntersecting){x.target.classList.add("in");io.unobserve(x.target)}})},{threshold:.12,rootMargin:"0px 0px -6%"});els.forEach(function(e){io.observe(e)});}
-
-  /* copy email */
-  var cp=document.getElementById("copy");
-  cp.addEventListener("click",function(){
-    var t=document.getElementById("email").textContent;
-    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){cp.textContent="copied ✓";setTimeout(function(){cp.textContent="copy"},1600)}).catch(sel)}
-    else sel();
-    function sel(){var r=document.createRange();r.selectNode(document.getElementById("email"));var s=getSelection();s.removeAllRanges();s.addRange(r)}
-  });
 })();
 </script>
 </body>
