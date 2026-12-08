@@ -451,6 +451,11 @@ html.js .reveal.in{opacity:1;transform:none}
   document.documentElement.classList.remove("no-js");
   document.documentElement.classList.add("js");
 
+  /* analytics events -> dataLayer (GTM) */
+  function track(ev,extra){try{(window.dataLayer=window.dataLayer||[]).push(Object.assign({event:ev},extra||{}));}catch(e){}}
+  document.querySelectorAll(".btn").forEach(function(b){b.addEventListener("click",function(){track("portfolio_cta",{label:(b.textContent||"").trim()});});});
+  document.querySelectorAll(".link").forEach(function(a){a.addEventListener("click",function(){var n=a.querySelector(".lname");track("portfolio_social",{link:n?n.textContent.trim():""});});});
+
   /* theme */
   var root=document.documentElement, tbtn=document.getElementById("theme");
   function stored(){try{return localStorage.getItem("theme")}catch(e){return null}}
