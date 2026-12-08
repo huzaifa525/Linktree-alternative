@@ -33,7 +33,7 @@ Here's the high-level architecture we use at CleverFlow:
 flowchart TD
     A["Documents (10K+)"] --> B["Chunking & Processing"]
     B --> C["Embedding Model"]
-    C --> D[("Vector Database — Qdrant")]
+    C --> D[("Vector DB (Qdrant)")]
     Q["User Query"] --> QP["Query Processing"]
     D --> SS["Semantic Search"]
     SS --> QP
