@@ -29,39 +29,18 @@ This approach solves key LLM limitations:
 
 Here's the high-level architecture we use at CleverFlow:
 
-```
-┌─────────────┐      ┌──────────────┐      ┌─────────────┐
-│  Documents  │─────▶│   Chunking   │─────▶│  Embedding  │
-│  (10K+)     │      │  & Processing│      │   Model     │
-└─────────────┘      └──────────────┘      └─────────────┘
-                                                    │
-                                                    ▼
-                                            ┌──────────────┐
-                                            │Vector Database│
-                                            │   (Qdrant)   │
-                                            └──────────────┘
-                                                    │
-┌─────────────┐      ┌──────────────┐      ┌─────────────┐
-│   User      │─────▶│    Query     │◀─────│  Semantic   │
-│   Query     │      │  Processing  │      │   Search    │
-└─────────────┘      └──────────────┘      └─────────────┘
-                            │
-                            ▼
-                    ┌──────────────┐
-                    │  Re-ranking  │
-                    └──────────────┘
-                            │
-                            ▼
-                    ┌──────────────┐      ┌─────────────┐
-                    │     LLM      │◀─────│   Redis     │
-                    │  (GPT/LLaMA) │      │   Cache     │
-                    └──────────────┘      └─────────────┘
-                            │
-                            ▼
-                    ┌──────────────┐
-                    │  FastAPI     │
-                    │   Response   │
-                    └──────────────┘
+```mermaid
+flowchart TD
+    A["Documents (10K+)"] --> B["Chunking & Processing"]
+    B --> C["Embedding Model"]
+    C --> D[("Vector Database — Qdrant")]
+    Q["User Query"] --> QP["Query Processing"]
+    D --> SS["Semantic Search"]
+    SS --> QP
+    QP --> RR["Re-ranking"]
+    RR --> LLM["LLM (GPT / LLaMA)"]
+    CACHE[("Redis Cache")] --> LLM
+    LLM --> API["FastAPI Response"]
 ```
 
 ## Step 1: Vector Database Selection

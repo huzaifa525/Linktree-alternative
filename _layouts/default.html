@@ -133,6 +133,8 @@
       border:1px solid var(--line);border-radius:5px;padding:.12em .4em}
     .prose pre{background:#0d1117;border:1px solid var(--line);border-radius:12px;padding:18px 20px;overflow-x:auto;margin-block:1.5em}
     .prose pre code{background:none;border:0;padding:0;font-size:14px;line-height:1.6;color:#e6edf3}
+    .mermaid{margin:1.8em 0;text-align:center;overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px}
+    .mermaid svg{max-width:100%;height:auto}
     .prose hr{border:0;border-top:1px solid var(--line);margin-block:2em}
     .prose table{width:100%;border-collapse:collapse;font-size:15px;display:block;overflow-x:auto}
     .prose th,.prose td{border:1px solid var(--line);padding:8px 12px;text-align:left}
@@ -208,9 +210,32 @@
         </div>
     </footer>
 
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', function () {
-            if (window.hljs) { document.querySelectorAll('pre code').forEach(function (b) { hljs.highlightElement(b); }); }
+            // Convert fenced ```mermaid code blocks into rendered diagrams
+            var mblocks = document.querySelectorAll('pre > code.language-mermaid');
+            var hasMermaid = mblocks.length > 0;
+            mblocks.forEach(function (code) {
+                var pre = code.parentNode;
+                var div = document.createElement('div');
+                div.className = 'mermaid';
+                div.textContent = code.textContent;
+                pre.parentNode.replaceChild(div, pre);
+            });
+            // Syntax-highlight the remaining code blocks (skip diagrams)
+            if (window.hljs) {
+                document.querySelectorAll('pre code:not(.language-mermaid)').forEach(function (b) { hljs.highlightElement(b); });
+            }
+            // Render diagrams, theme-aware
+            if (hasMermaid && window.mermaid) {
+                var root = document.documentElement;
+                var isDark = root.getAttribute('data-theme') === 'dark' ||
+                    (root.getAttribute('data-theme') !== 'light' && matchMedia('(prefers-color-scheme:dark)').matches);
+                mermaid.initialize({ startOnLoad: false, theme: isDark ? 'dark' : 'neutral', securityLevel: 'loose', fontFamily: 'Hanken Grotesk, sans-serif' });
+                try { mermaid.run({ querySelector: '.mermaid' }); }
+                catch (e) { try { mermaid.init(undefined, document.querySelectorAll('.mermaid')); } catch (e2) {} }
+            }
         });
     </script>
 </body>

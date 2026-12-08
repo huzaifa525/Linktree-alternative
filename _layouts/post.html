@@ -157,6 +157,7 @@ function copyPostLink(text, btn){
 document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('.prose pre').forEach(function(block){
         if(block.parentElement.classList.contains('code-wrap')) return;
+        if(block.querySelector('code.language-mermaid')) return;
         var w=document.createElement('div');w.className='code-wrap';w.style.position='relative';
         block.parentNode.insertBefore(w, block); w.appendChild(block);
         var b=document.createElement('button');b.type='button';b.textContent='Copy';
