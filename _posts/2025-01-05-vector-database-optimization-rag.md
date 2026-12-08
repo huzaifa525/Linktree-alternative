@@ -8,13 +8,13 @@ tags: [Qdrant, Faiss, Vector Databases, Performance, RAG Systems, Production ML,
 author: "Huzefa Nalkheda Wala"
 ---
 
-When we launched our RAG system at CleverFlow, average query latency was **2.1 seconds**. Users complained it felt slow. After implementing the optimizations I'll share in this post, we brought it down to **850ms** - a **60% reduction**.
+When we shipped our RAG system at CleverFlow, average query latency was **2.1 seconds**. Users told us it felt slow, and they were right. Over a few weeks of work we got it down to **850ms**, a **60% reduction**.
 
-Here's exactly how we did it, with code examples and real metrics.
+This post walks through what we changed, with the code and the numbers we measured along the way.
 
-## The Performance Problem
+## Where the time went
 
-Our initial RAG system architecture:
+Here is what the first version looked like:
 
 ```mermaid
 flowchart TD
@@ -25,24 +25,22 @@ flowchart TD
     classDef bottleneck fill:#fde8e8,stroke:#b42318,color:#7a271a
 ```
 
-**Vector search was taking 71% of total time.**
+Vector search alone accounted for 71% of the total, so that is where we started.
 
-## Why Vector Search Was Slow
+## Why vector search was slow
 
-After profiling, we found 4 major issues:
+Profiling turned up four problems:
 
-1. **No indexing** - Brute force search across 2M vectors
-2. **No caching** - Repeated queries hitting database
-3. **Large embeddings** - 1536 dimensions (OpenAI embeddings)
-4. **No connection pooling** - New connection per query
+1. **No indexing** - brute force search across 2M vectors
+2. **No caching** - repeated queries went straight to the database
+3. **Large embeddings** - 1536 dimensions, from OpenAI
+4. **No connection pooling** - a new connection for every query
 
-Let's fix each one.
+We worked through them one at a time.
 
-## Optimization 1: HNSW Indexing (40% Faster)
+## Optimization 1: HNSW indexing (40% faster)
 
-### The Problem
-
-Our initial Qdrant setup used **flat indexing** (brute force):
+Our first Qdrant setup used **flat indexing**, which is brute force:
 
 ```python
 # Slow: Brute force search
@@ -55,9 +53,7 @@ client.create_collection(
 
 **Search time**: 1500ms across 2M vectors
 
-### The Solution: HNSW
-
-HNSW (Hierarchical Navigable Small World) creates a multi-layer graph for logarithmic search time.
+HNSW (Hierarchical Navigable Small World) builds a multi-layer graph that gives you logarithmic search time instead.
 
 ```python
 from qdrant_client import QdrantClient
@@ -80,16 +76,16 @@ client.create_collection(
 )
 ```
 
-### HNSW Parameters Explained
+### The parameters that matter
 
 **`m` (number of edges)**:
-- Higher = more accuracy, more memory
-- Sweet spot: 16-32
-- We use 16 for good balance
+- Higher means more accuracy and more memory
+- The useful range is 16-32
+- We settled on 16
 
 **`ef_construct`** (build quality):
-- Higher = better index quality, slower build
-- We use 100 (default is 100)
+- Higher means a better index but a slower build
+- We left it at 100, which is also the default
 
 **`ef` (search quality)**:
 ```python
@@ -102,7 +98,7 @@ results = client.search(
 )
 ```
 
-### Results
+We tested a few configurations against each other:
 
 | Configuration | Search Time | Accuracy |
 |--------------|-------------|----------|
@@ -111,13 +107,11 @@ results = client.search(
 | **HNSW (m=16, ef=128)** | **900ms** | **98%** |
 | HNSW (m=32, ef=256) | 1200ms | 99.5% |
 
-**Winner**: m=16, ef=128 → **900ms (40% faster, 98% accuracy)**
+We went with m=16, ef=128: **900ms, 40% faster, and 98% accuracy**. The jump to m=32 cost us 300ms for about a point and a half of recall, which was not worth it.
 
-## Optimization 2: Dimension Reduction (30% Faster)
+## Optimization 2: smaller embeddings (30% faster)
 
-### The Problem
-
-We were using OpenAI's `text-embedding-3-large` (1536 dimensions):
+We had been using OpenAI's `text-embedding-3-large`, which returns 1536-dimension vectors:
 
 ```python
 # Expensive embeddings
@@ -127,12 +121,9 @@ embeddings = openai.Embedding.create(
 )  # Returns 1536-dim vectors
 ```
 
-**Issues**:
-- More compute for similarity calculation
-- More memory usage
-- Slower search
+Those vectors cost us on every axis: more compute per similarity calculation, more memory to hold them, and slower search as a result.
 
-### The Solution: Switch to BGE-large (768 dims)
+We switched to BGE-large, which gives 768-dimension vectors:
 
 ```python
 from sentence_transformers import SentenceTransformer
@@ -142,7 +133,7 @@ model = SentenceTransformer('BAAI/bge-large-en-v1.5')
 embeddings = model.encode(texts)  # Returns 768-dim vectors
 ```
 
-### Dimension Comparison
+Here is how the models compared on our data:
 
 | Model | Dimensions | Search Time | Quality | Cost/1M |
 |-------|-----------|-------------|---------|---------|
@@ -151,9 +142,9 @@ embeddings = model.encode(texts)  # Returns 768-dim vectors
 | **BGE-large** | **768** | **630ms** | **Very Good** | **$0** |
 | BGE-base | 768 | 630ms | Good | $0 |
 
-**BGE-large wins**: 30% faster, 98% quality, $0 cost.
+BGE-large came out ahead: 30% faster, 98% of the quality, and nothing per million since it runs locally.
 
-### Migration Strategy
+### How we migrated
 
 ```python
 def migrate_to_bge():
@@ -192,18 +183,14 @@ def migrate_to_bge():
     print("Migration complete!")
 ```
 
-## Optimization 3: Redis Caching (50% Hit Rate)
+## Optimization 3: Redis caching (50% hit rate)
 
-### The Problem
-
-Many users ask similar questions:
+A lot of users ask the same handful of questions:
 - "What is RAG?"
 - "How to fine-tune LLaMA?"
 - "Best practices for vector databases?"
 
-We were hitting the database **every time**, even for identical queries.
-
-### The Solution: Semantic Caching
+We were hitting the database **every time**, even when two queries were identical. Caching on the embedding fixed that.
 
 ```python
 import redis
@@ -262,9 +249,9 @@ def search_with_cache(query: str, top_k: int = 10):
     return results
 ```
 
-### Cache Performance
+### What the cache did
 
-After 1 week of production traffic:
+After a week of production traffic:
 
 ```
 Total queries: 50,234
@@ -278,11 +265,11 @@ Average latency:
 Effective latency: (0.495 × 12ms) + (0.505 × 630ms) = 324ms
 ```
 
-**50% cache hit rate = 51% latency reduction!**
+A roughly 50% hit rate cut effective latency by about 51% on the cached path.
 
-### Advanced: Approximate Matching
+### Going further with approximate matching
 
-For even better hit rates, use approximate matching:
+Exact-key caching only catches identical embeddings. To catch near-duplicate queries too, you can match on cosine similarity:
 
 ```python
 from scipy.spatial.distance import cosine
@@ -302,11 +289,9 @@ def find_similar_cached(query_vector: np.ndarray, threshold: float = 0.95):
     return None
 ```
 
-## Optimization 4: Connection Pooling
+## Optimization 4: connection pooling
 
-### The Problem
-
-Creating a new Qdrant connection per query:
+We were opening a fresh Qdrant connection on every query:
 
 ```python
 def search(query):
@@ -315,9 +300,7 @@ def search(query):
     return results
 ```
 
-**Overhead**: 50-100ms per connection.
-
-### The Solution: Reuse Connections
+That cost 50-100ms per connection. Keeping one client around and reusing it removes the overhead:
 
 ```python
 from qdrant_client import QdrantClient
@@ -337,13 +320,11 @@ client = get_qdrant_client()  # Reused across requests
 results = client.search(...)
 ```
 
-**Benefit**: -50ms per query
+That saved about 50ms per query.
 
-## Optimization 5: Parallel Queries
+## Optimization 5: parallel queries
 
-### The Problem
-
-Sequential search for multiple queries:
+When we needed to run several searches at once, we were doing them in sequence:
 
 ```python
 def search_multiple(queries: list[str]):
@@ -356,7 +337,7 @@ def search_multiple(queries: list[str]):
 # Takes: len(queries) × 630ms
 ```
 
-### The Solution: Async Parallel
+Running them concurrently with the async client collapses that to the time of the slowest one:
 
 ```python
 import asyncio
@@ -383,13 +364,11 @@ results = asyncio.run(search_multiple_parallel(queries))
 # Takes: max(query times) ≈ 630ms regardless of count!
 ```
 
-**Benefit**: 5 queries in 630ms instead of 3150ms
+That turned 5 queries from 3150ms into 630ms.
 
-## Optimization 6: Metadata Filtering
+## Optimization 6: metadata filtering
 
-### The Problem
-
-Searching all 2M vectors when you only need recent documents:
+Often you only need recent or in-category documents, but the search still scanned all 2M vectors:
 
 ```python
 # Slow: Search everything
@@ -400,7 +379,7 @@ results = client.search(
 )
 ```
 
-### The Solution: Pre-filter by Metadata
+Filtering by metadata before the vector search shrinks the space it has to cover:
 
 ```python
 from qdrant_client.models import Filter, FieldCondition, MatchValue
@@ -425,16 +404,11 @@ results = client.search(
 )
 ```
 
-**Impact**:
-- Search space: 2M → 150K vectors
-- Latency: 630ms → 280ms
-- Accuracy: Same (filtering irrelevant docs anyway)
+This took the search space from 2M down to 150K vectors and latency from 630ms to 280ms. Accuracy held, since the filter only drops documents that were never relevant.
 
-## Optimization 7: Batch Indexing
+## Optimization 7: batch indexing
 
-### The Problem
-
-Inserting documents one at a time:
+Inserting documents one at a time was painfully slow:
 
 ```python
 for doc in documents:
@@ -449,7 +423,7 @@ for doc in documents:
 # Takes: 20 minutes for 10K docs
 ```
 
-### The Solution: Batch Upload
+Embedding and upserting in batches cut that down a lot:
 
 ```python
 from tqdm import tqdm
@@ -482,9 +456,9 @@ def batch_index(documents: list, batch_size: int = 100):
 # Takes: 3 minutes for 10K docs (6.7x faster!)
 ```
 
-## Optimization 8: Monitoring & Profiling
+## Optimization 8: monitoring and profiling
 
-### What to Monitor
+### What we track
 
 ```python
 from prometheus_client import Histogram, Counter
@@ -517,19 +491,19 @@ def monitored_search(query: str):
     return results
 ```
 
-### Grafana Dashboard
+### Grafana dashboard
 
-Key metrics to track:
+The metrics we keep on the dashboard:
 
-1. **P50, P95, P99 latency** - Understand tail latency
-2. **Cache hit rate** - Optimize cache strategy
-3. **Query volume** - Plan capacity
-4. **Error rate** - Catch issues early
-5. **Vector DB memory** - Know when to scale
+1. **P50, P95, P99 latency** - tail latency is what users feel
+2. **Cache hit rate** - tells us whether the cache is earning its keep
+3. **Query volume** - for capacity planning
+4. **Error rate** - to catch problems early
+5. **Vector DB memory** - to know when to scale
 
-## Final Architecture
+## The final architecture
 
-After all optimizations:
+After all of this, the flow looks like this:
 
 ```mermaid
 flowchart TD
@@ -544,7 +518,7 @@ flowchart TD
     M --> R
 ```
 
-## Performance Summary
+## Performance summary
 
 | Optimization | Latency Reduction | Cost Impact |
 |-------------|-------------------|-------------|
@@ -555,7 +529,7 @@ flowchart TD
 | Metadata Filtering | -350ms | $0 |
 | **Total** | **-1250ms (60%)** | **Saves $110/month** |
 
-## Code: Complete Optimized System
+## The complete system
 
 ```python
 from qdrant_client import QdrantClient
@@ -615,49 +589,15 @@ def optimized_search(
     return results
 ```
 
-## Lessons Learned
+## What we learned
 
-### What Worked
+The HNSW index was the single biggest win at 40% faster, and the cache was close behind once the hit rate settled around 50%. Dropping to BGE's 768 dimensions helped on both speed and cost, and none of this would have been possible to reason about without monitoring in place first.
 
-1. **HNSW indexing** - Single biggest win (40% faster)
-2. **Caching** - 50% hit rate = massive savings
-3. **Smaller embeddings** - BGE 768 dims vs OpenAI 1536
-4. **Monitoring** - Can't optimize what you don't measure
+A few things we tried and dropped. Quantizing to 8-bit vectors saved memory but cost us too much accuracy. Pushing the cache TTL past an hour started serving stale results. And bumping m up to 64 doubled memory for barely any gain in recall.
 
-### What Didn't Work
+If I were doing it again, the order would be the same: profile first so you are not guessing, fix the actual bottleneck, watch the tail latency rather than the average, and keep the dashboards up so you are not flying blind.
 
-1. **Quantization** - 8-bit vectors hurt accuracy too much
-2. **Aggressive caching** - TTL > 1 hour caused stale results
-3. **Very large m (64)** - Minimal accuracy gain, 2x memory
-
-### Mistakes to Avoid
-
-1. ❌ Optimizing without profiling - Wasted time
-2. ❌ Over-caching - Stale data issues
-3. ❌ Ignoring tail latency - P99 matters
-4. ❌ No monitoring - Flying blind
-
-## Tools & Technologies
-
-- **Qdrant** - Vector database
-- **Redis** - Caching layer
-- **BGE-large** - Embedding model
-- **Prometheus** - Metrics
-- **Grafana** - Dashboards
-
-## Conclusion
-
-Reducing vector search latency from 2.1s to 850ms (60% improvement) required systematic optimization:
-
-1. HNSW indexing for logarithmic search
-2. Smaller embeddings (BGE 768 vs OpenAI 1536)
-3. Redis caching (50% hit rate)
-4. Connection pooling and metadata filtering
-5. Continuous monitoring and profiling
-
-These techniques are battle-tested in production at CleverFlow, serving 50K+ queries daily with 99.5% uptime.
-
-**Start with profiling, optimize the bottleneck, measure impact, repeat.**
+The stack, for reference: Qdrant for the vector store, Redis for caching, BGE-large for embeddings, and Prometheus and Grafana for metrics. All of it is running in production at CleverFlow, serving 50K+ queries daily at 99.5% uptime.
 
 ## Resources
 

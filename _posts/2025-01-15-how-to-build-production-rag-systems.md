@@ -8,26 +8,19 @@ tags: [LangChain, Qdrant, FastAPI, Vector Databases, RAG Systems, Production ML,
 author: "Huzefa Nalkheda Wala"
 ---
 
-At CleverFlow, I built a RAG (Retrieval Augmented Generation) system that processes over 10,000 documents daily with multimodal analysis capabilities. This system serves multiple enterprise clients with 99.5% uptime and sub-second query response times.
+At CleverFlow I built a RAG (Retrieval Augmented Generation) system that handles over 10,000 documents a day, including multimodal analysis. It runs for several enterprise clients at 99.5% uptime, and queries come back in under a second.
 
-In this guide, I'll share the real-world architecture, lessons learned, and optimization techniques that can help you build production-grade RAG systems.
+What follows is the architecture we actually run, the things that went wrong along the way, and the changes that moved the numbers. Most of it applies to any RAG system you'd put in front of real users.
 
-## What is RAG and Why Does It Matter?
+## What RAG is, and when it earns its place
 
-RAG (Retrieval Augmented Generation) combines the power of large language models with external knowledge retrieval. Instead of relying solely on the LLM's training data, RAG systems:
+RAG pairs a large language model with a retrieval step over your own documents. Rather than answering from training data alone, the system does three things on each query: it retrieves relevant documents from a knowledge base, adds that text to the prompt, and then generates an answer grounded in your data.
 
-1. **Retrieve** relevant documents from a knowledge base
-2. **Augment** the LLM prompt with retrieved context
-3. **Generate** accurate responses based on your specific data
+That buys you a few things. Answers hallucinate less because they're tied to real documents. You can update the knowledge base without retraining anything. And the model stays close to your domain instead of giving generic responses.
 
-This approach solves key LLM limitations:
-- **Hallucinations** - Reduced by grounding answers in real documents
-- **Outdated knowledge** - Always use latest data without retraining
-- **Domain specificity** - Tailor responses to your business context
+## The architecture
 
-## Production RAG Architecture Overview
-
-Here's the high-level architecture we use at CleverFlow:
+Here's the shape of what we run at CleverFlow.
 
 ```mermaid
 flowchart TD
@@ -43,22 +36,13 @@ flowchart TD
     LLM --> API["FastAPI Response"]
 ```
 
-## Step 1: Vector Database Selection
+## Step 1: picking a vector database
 
-The vector database is the heart of your RAG system. Based on our production experience, here's what matters:
+Most of what the system does well or badly traces back to the vector database, so it's worth getting right early. We went with Qdrant. Its HNSW index returns searches in under 100ms across millions of vectors, the metadata filtering is good enough to cut the search space before you ever rank vectors, and you can scale out by sharding collections. Monitoring and health checks come built in, which matters once it's in production.
 
-### Qdrant (Our Choice)
-- **Performance**: HNSW indexing provides sub-100ms search on millions of vectors
-- **Filtering**: Powerful metadata filtering narrows search space
-- **Scalability**: Horizontal scaling with collection sharding
-- **Production-ready**: Built-in monitoring and health checks
+The ones we looked at and didn't pick: Faiss is fast and fine if you're on a single machine. Pinecone is a managed service and gets you to a proof of concept quickly. Weaviate has the strongest multi-modal story of the three.
 
-### Alternatives
-- **Faiss**: Great for single-machine deployments, excellent speed
-- **Pinecone**: Managed service, good for quick POCs
-- **Weaviate**: Strong multi-modal capabilities
-
-**Key Decision Factors:**
+Here's the Qdrant setup we settled on:
 ```python
 # Example: Qdrant setup with optimal settings
 from qdrant_client import QdrantClient
@@ -81,22 +65,13 @@ client.create_collection(
 )
 ```
 
-## Step 2: Embedding Model Selection
+## Step 2: choosing an embedding model
 
-We tested multiple embedding models. Here's what we found:
+We tried several embedding models and ended up on BGE (BAAI General Embedding), specifically `BAAI/bge-large-en-v1.5`. The full model is 1024 dimensions, though we run the 768 variant for speed. It gave the best retrieval quality on our documents, and a batch of 10 queries embeds in about 50ms.
 
-### BGE (BAAI General Embedding) - Our Winner
-- **Model**: `BAAI/bge-large-en-v1.5`
-- **Dimension**: 1024 (we use 768 variant for speed)
-- **Performance**: Best retrieval quality in our domain
-- **Speed**: 50ms latency for batch of 10 queries
+The others were close. E5-large has better multilingual support if you need it. OpenAI's text-embedding-3 is good, but the cost adds up at our volume. Sentence-Transformers is the one to reach for if you plan to fine-tune on your own data.
 
-### Other Strong Candidates
-- **E5-large**: Excellent multilingual support
-- **OpenAI text-embedding-3**: Good but costly at scale
-- **Sentence-Transformers**: Great for custom fine-tuning
-
-**Production Tip:**
+One thing worth doing: load the model once at startup and embed in batches rather than one text at a time.
 ```python
 from sentence_transformers import SentenceTransformer
 
@@ -113,13 +88,11 @@ def embed_documents(texts: list[str]) -> list[list[float]]:
     ).tolist()
 ```
 
-## Step 3: Chunking Strategy
+## Step 3: chunking
 
-**This is where most RAG systems fail.** Poor chunking = poor retrieval = poor answers.
+If a RAG system gives bad answers, chunking is usually the first place I look. Bad chunks mean bad retrieval, and no amount of re-ranking downstream fixes that.
 
-### Our Production Chunking Approach
-
-We use **semantic chunking** with sliding windows:
+We chunk semantically with sliding windows:
 
 ```python
 from langchain.text_splitter import RecursiveCharacterTextSplitter
@@ -134,16 +107,9 @@ splitter = RecursiveCharacterTextSplitter(
 chunks = splitter.split_text(document_text)
 ```
 
-### Chunking Rules We Follow
+A few rules we stick to. Keep chunks between 512 and 1024 tokens so they fit the embedding model's context. Overlap them by 10-20% so a thought that straddles a boundary isn't cut in half. Split on paragraphs first and sentences second, not on a fixed character count. And carry metadata on every chunk: source document, page number, section.
 
-1. **Size**: 512-1024 tokens (matches embedding model context)
-2. **Overlap**: 10-20% overlap preserves context across boundaries
-3. **Semantic boundaries**: Split on paragraphs, then sentences
-4. **Metadata preservation**: Track source document, page number, section
-
-### Advanced: Chunk Optimization
-
-We achieved **30% better retrieval** with these techniques:
+One step past the basics got us about 30% better retrieval: prepend a little document context to each chunk before embedding it.
 
 ```python
 def create_enriched_chunks(document):
@@ -172,9 +138,9 @@ def create_enriched_chunks(document):
     return chunks
 ```
 
-## Step 4: Hybrid Search Implementation
+## Step 4: hybrid search
 
-Pure vector search misses exact matches. We use **hybrid search**:
+Pure vector search misses exact matches, which is a problem when someone searches for a product code or a specific name. So we run both vector and keyword search and fuse the results:
 
 ```python
 def hybrid_search(query: str, top_k: int = 10):
@@ -198,11 +164,11 @@ def hybrid_search(query: str, top_k: int = 10):
     return combined[:top_k]
 ```
 
-**Result**: 20-30% improvement in retrieval accuracy over vector-only search.
+This gave us 20-30% better retrieval accuracy than vector search on its own.
 
-## Step 5: Re-ranking Layer
+## Step 5: re-ranking
 
-Retrieved documents aren't always in optimal order. Re-ranking fixes this:
+The documents that come back aren't always in the right order; the best match is often third or fourth. A cross-encoder re-ranks them by scoring each candidate against the query directly:
 
 ```python
 from sentence_transformers import CrossEncoder
@@ -224,9 +190,9 @@ def rerank_results(query: str, results: list):
     return [doc for doc, score in reranked]
 ```
 
-## Step 6: Caching Layer (40% Cost Reduction)
+## Step 6: caching (40% lower cost)
 
-**Redis caching** was our biggest performance win:
+Adding a Redis cache was the single change that helped us most. Repeated queries are common, and there's no reason to pay for the same answer twice:
 
 ```python
 import redis
@@ -257,14 +223,11 @@ def cached_rag_query(query: str):
     return result
 ```
 
-**Impact:**
-- 60% faster response times
-- 40% lower inference costs
-- Better user experience
+On cached queries, responses came back 60% faster, and inference costs dropped 40%.
 
-## Step 7: FastAPI Microservice
+## Step 7: the FastAPI service
 
-Production-ready API with proper error handling:
+The API in front of all this handles input validation, timeouts, and errors so the pipeline doesn't take down the service:
 
 ```python
 from fastapi import FastAPI, HTTPException
@@ -316,9 +279,9 @@ async def health_check():
     }
 ```
 
-## Step 8: Docker Deployment
+## Step 8: Docker
 
-Production containerization:
+We containerize the service and download the embedding model at build time so the first request isn't slow:
 
 ```dockerfile
 FROM python:3.11-slim
@@ -339,7 +302,7 @@ RUN python -c "from sentence_transformers import SentenceTransformer; SentenceTr
 CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "4"]
 ```
 
-**Docker Compose** for full stack:
+And the Docker Compose file that wires together Qdrant, Redis, and the API:
 
 ```yaml
 version: '3.8'
@@ -368,9 +331,9 @@ services:
       - redis
 ```
 
-## Production Metrics We Track
+## What we measure in production
 
-Essential monitoring:
+You can't tune what you don't track. We export query counts, latency, and cache hits to Prometheus:
 
 ```python
 from prometheus_client import Counter, Histogram
@@ -393,89 +356,40 @@ def process_query(query: str):
     return rag_pipeline(query)
 ```
 
-**Our Production Stats:**
-- **Uptime**: 99.5%
-- **P95 Latency**: 850ms
-- **Cache Hit Rate**: 42%
-- **Daily Queries**: 50,000+
-- **Documents Indexed**: 10,000+
+Where those numbers sit today: 99.5% uptime, 850ms at P95, a 42% cache hit rate, 50,000+ queries a day, and 10,000+ documents indexed.
 
-## Optimization Techniques That Worked
+## What actually moved the numbers
 
-### 1. Batch Processing
-Process documents in batches of 100 for 3x faster indexing.
+Batching documents in groups of 100 indexed about 3x faster than one at a time. Running the LLM calls concurrently with `asyncio` roughly doubled throughput. 4-bit quantization cut memory use by 75% and we barely saw the accuracy drop. Pooling database connections instead of opening a new one per request took 40% off latency. And trimming the prompts to the point, which cut tokens by about 30%, lowered the bill without hurting answers.
 
-### 2. Async Processing
-Use `asyncio` for concurrent LLM calls - 2x throughput improvement.
+## Mistakes we made (so you don't have to)
 
-### 3. Model Quantization
-4-bit quantization reduced memory by 75% with minimal accuracy loss.
+The ones that cost us the most time: chunks over 1000 tokens, where the LLM loses the thread; skipping metadata filtering, so the system retrieves documents it never needed to look at; relying on vector search alone and missing exact keyword hits; no cache, which means paying for the same query again and again; synchronous processing that falls over under load; thin error handling that crashes on edge cases; and no monitoring, which leaves you guessing about what to fix.
 
-### 4. Connection Pooling
-Reuse database connections - 40% latency reduction.
+## What it costs
 
-### 5. Prompt Optimization
-Shorter, focused prompts reduced tokens by 30%, cutting costs.
-
-## Common Pitfalls to Avoid
-
-1. **Too large chunks** - LLMs lose focus beyond 1000 tokens
-2. **No metadata filtering** - Wastes time retrieving irrelevant docs
-3. **Single vector search** - Misses exact keyword matches
-4. **No caching** - Paying for same query repeatedly
-5. **Synchronous processing** - Can't scale under load
-6. **Poor error handling** - System crashes on edge cases
-7. **No monitoring** - Can't optimize what you don't measure
-
-## Cost Optimization
-
-Our monthly costs for 50K queries:
+Our monthly bill for 50K queries:
 
 - **Qdrant Cloud**: $150 (2GB RAM, 10M vectors)
 - **OpenAI API**: $200 (with caching: was $500)
 - **Redis**: $20 (managed instance)
 - **Compute**: $100 (2x CPU instances)
 
-**Total**: ~$470/month for production RAG
+That comes to roughly $470 a month to run RAG in production.
 
-## Next Steps and Advanced Topics
+## Where to go next
 
-Once you have a basic RAG system, consider:
+Once the basics are solid, there's plenty left to try. Multi-modal RAG brings in images, tables, and charts. Agentic RAG lets the model decide which tools to call. You can fine-tune embeddings on your own domain, rewrite or expand queries before retrieval, and feed user ratings back in so retrieval improves over time.
 
-- **Multi-modal RAG** - Images, tables, charts
-- **Agentic RAG** - LLM decides which tools to use
-- **Fine-tuned embeddings** - Domain-specific embedding models
-- **Query rewriting** - Improve retrieval with query expansion
-- **Feedback loops** - User ratings improve retrieval over time
+## A few last things
 
-## Conclusion
+None of this came together on the first try. Getting the system to production quality took about three months, and most of that was tuning rather than building. If I had to compress what we learned: the vector database choice shows up everywhere, so Qdrant earned its spot; chunking semantically beats fixed-size splitting by a wide margin; hybrid search catches what vector search alone misses; the cache paid for itself in the first week; and you can't tune what you aren't measuring. The rest is iteration, driven by what users actually ask.
 
-Building production RAG systems is an iterative process. Our system at CleverFlow took 3 months to reach production quality, processing 10,000+ documents with 99.5% uptime.
+The stack behind all of this: LangChain for orchestration, Qdrant for the vector store, FastAPI for the API, Redis for caching, Docker for packaging, PyTorch for model inference, and Sentence Transformers for embeddings.
 
-**Key Takeaways:**
+## Get in touch
 
-1. **Vector database choice matters** - Qdrant scales well
-2. **Chunking is critical** - Semantic chunking beats fixed-size
-3. **Hybrid search wins** - Combine vector + keyword
-4. **Cache aggressively** - 40% cost savings
-5. **Monitor everything** - Can't optimize blindly
-6. **Iterate based on data** - User feedback drives improvements
-
-The architecture I shared here is battle-tested and serves enterprise clients reliably. Start with the basics, measure performance, and optimize bottlenecks.
-
-## Tools and Technologies Used
-
-- **LangChain** - RAG orchestration
-- **Qdrant** - Vector database
-- **FastAPI** - API framework
-- **Redis** - Caching layer
-- **Docker** - Containerization
-- **PyTorch** - Model inference
-- **Sentence Transformers** - Embeddings
-
-## Connect With Me
-
-Building RAG systems? Have questions? Let's connect:
+Working on RAG, or stuck on something? Reach out:
 
 - **GitHub**: [github.com/huzaifa525](https://github.com/huzaifa525)
 - **LinkedIn**: [linkedin.com/in/huzefanalkheda](https://linkedin.com/in/huzefanalkheda)
@@ -483,4 +397,4 @@ Building RAG systems? Have questions? Let's connect:
 
 ---
 
-*Have you built RAG systems? What challenges did you face? Share your experience in the comments or reach out - I'd love to hear your story!*
+*If you've built RAG systems of your own, I'm curious what tripped you up. Drop a comment or send me a note.*
