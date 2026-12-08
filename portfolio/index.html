@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Huzefa Nalkheda Wala — AI Growth Engineer</title>
+<meta name="description" content="AI Growth Engineer in Dubai. From a college medical-device patent to open-source medical LLMs to full-stack AI products — I build the whole thing.">
+<link rel="canonical" href="https://huzefanalkhedawala.in/portfolio">
+<meta name="theme-color" content="#131312">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://huzefanalkhedawala.in/portfolio">
+<meta property="og:title" content="Huzefa Nalkheda Wala — AI Growth Engineer">
+<meta property="og:description" content="I build the whole thing — full-stack AI products, end to end.">
+<meta property="og:image" content="https://huzefanalkhedawala.in/huzefa.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://huzefanalkhedawala.in/huzefa.jpg">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..600;1,9..144,400..500&family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+/* ============================================================
+   DESIGN PLAN
+   Layout: editorial single-column with asymmetric hero; generous
+           whitespace; one confident accent; mono for data/labels.
+   Color : cool paper neutral + ink, one cobalt accent; full dark mode.
+   Type  : Fraunces (display serif) · Hanken Grotesk (body) · JetBrains Mono (data)
+   ============================================================ */
+:root{
+  --bg:#f4f4f1;          /* cool paper */
+  --surface:#ffffff;
+  --fg:#17181c;          /* ink */
+  --muted:#5f6066;
+  --faint:#8a8b92;
+  --line:#e6e4dd;
+  --accent:#131312;      /* ink — monochrome brand */
+  --on-accent:#faf9f6;   /* text on ink */
+  --accent-soft:#eceae4;
+  --dot:#dddbd1;
+  --shadow:0 1px 2px rgba(20,20,30,.04),0 12px 32px -18px rgba(20,20,30,.22);
+  --maxw:1080px;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0c0d10; --surface:#15161b; --fg:#f1f1ee; --muted:#a2a3ac; --faint:#75767f;
+  --line:rgba(255,255,255,.11); --accent:#f1f1ee; --on-accent:#0c0d10; --accent-soft:#20222a;
+  --dot:rgba(255,255,255,.07);
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 18px 40px -22px rgba(0,0,0,.7);
+  color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#0c0d10; --surface:#15161b; --fg:#f1f1ee; --muted:#a2a3ac; --faint:#75767f;
+  --line:rgba(255,255,255,.11); --accent:#f1f1ee; --on-accent:#0c0d10; --accent-soft:#20222a;
+  --dot:rgba(255,255,255,.07);
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 18px 40px -22px rgba(0,0,0,.7);
+  color-scheme:dark;
+}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{
+  margin:0;color:var(--fg);
+  background:
+    radial-gradient(var(--dot) 1.1px, transparent 1.3px) 0 0 / 22px 22px,
+    radial-gradient(var(--dot) 1.1px, transparent 1.3px) 11px 11px / 22px 22px,
+    var(--bg);
+  font-family:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;
+  font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+img{max-width:100%;display:block}
+a{color:inherit;text-decoration:none}
+::selection{background:var(--accent);color:var(--on-accent)}
+
+.wrap{width:100%;max-width:var(--maxw);margin-inline:auto;padding-inline:clamp(20px,5vw,40px)}
+.eyebrow{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--accent);display:inline-flex;align-items:center;gap:.6em}
+.eyebrow::before{content:"";width:22px;height:1px;background:currentColor;opacity:.6}
+h1,h2,h3{font-family:"Fraunces",Georgia,serif;font-weight:500;text-wrap:balance;line-height:1.08;margin:0}
+p{margin:0}
+.hl{color:var(--on-accent);font-weight:600;background:var(--accent);padding:.05em .3em;border-radius:5px;
+  box-decoration-break:clone;-webkit-box-decoration-break:clone}
+
+/* ---------- nav ---------- */
+.nav{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 86%,transparent);
+  backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid transparent;transition:border-color .3s}
+.nav.scrolled{border-color:var(--line)}
+.nav-in{display:flex;align-items:center;justify-content:space-between;gap:16px;
+  height:62px;width:100%;max-width:var(--maxw);margin-inline:auto;padding-inline:clamp(20px,5vw,40px)}
+.brand{font-family:"Fraunces",serif;font-weight:600;font-size:18px;letter-spacing:-.01em}
+.brand b{color:var(--accent)}
+.nav-links{display:flex;gap:28px;align-items:center}
+.nav-links a{font-size:14.5px;color:var(--muted);transition:color .2s}
+.nav-links a:hover{color:var(--fg)}
+.nav-right{display:flex;align-items:center;gap:14px}
+.theme-btn{width:34px;height:34px;border:1px solid var(--line);border-radius:50%;background:var(--surface);
+  color:var(--muted);display:grid;place-items:center;cursor:pointer;transition:.2s}
+.theme-btn:hover{color:var(--fg);border-color:var(--muted)}
+.theme-btn svg{width:16px;height:16px}
+@media(max-width:760px){.nav-links{display:none}}
+
+/* ---------- buttons ---------- */
+.btn{display:inline-flex;align-items:center;gap:.5em;font-weight:600;font-size:15px;
+  padding:.72em 1.25em;border-radius:999px;border:1px solid transparent;cursor:pointer;transition:.2s}
+.btn-primary{background:var(--accent);color:var(--on-accent)}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 10px 24px -10px var(--accent)}
+.btn-ghost{border-color:var(--line);color:var(--fg);background:var(--surface)}
+.btn-ghost:hover{border-color:var(--muted)}
+
+/* ---------- hero ---------- */
+.hero{padding-block:clamp(48px,9vw,96px) clamp(40px,7vw,72px)}
+.hero-grid{display:grid;grid-template-columns:1.35fr .9fr;gap:clamp(32px,6vw,72px);align-items:center}
+.hero h1{font-size:clamp(42px,7.2vw,82px);letter-spacing:-.02em;margin-top:18px}
+.hero h1 em{font-style:italic;color:var(--accent)}
+.hero-lead{font-size:clamp(17px,2.2vw,20px);color:var(--muted);max-width:33ch;margin-top:22px}
+.hero-lead b{color:var(--fg);font-weight:600}
+.cta-row{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.hero-portrait{position:relative}
+.hero-portrait .frame{position:relative;border-radius:18px;overflow:hidden;box-shadow:var(--shadow);
+  border:1px solid var(--line);aspect-ratio:4/5;background:var(--accent-soft)}
+.hero-portrait img{width:100%;height:100%;object-fit:cover}
+.hero-portrait .tag{position:absolute;left:14px;bottom:14px;background:color-mix(in srgb,var(--surface) 90%,transparent);
+  backdrop-filter:blur(6px);border:1px solid var(--line);border-radius:10px;padding:8px 12px;
+  font-family:"JetBrains Mono",monospace;font-size:11.5px;color:var(--fg);display:flex;align-items:center;gap:8px}
+.dot{width:7px;height:7px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 3px color-mix(in srgb,#22c55e 25%,transparent)}
+@media(max-width:820px){.hero-grid{grid-template-columns:1fr}.hero-portrait{order:-1;max-width:300px}}
+
+/* ---------- stats band ---------- */
+.stats{border-block:1px solid var(--line);background:var(--surface)}
+.stats-in{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line)}
+.stat{background:var(--surface);padding:26px clamp(16px,3vw,28px)}
+.stat .n{font-family:"Fraunces",serif;font-size:clamp(28px,4vw,40px);font-weight:500;letter-spacing:-.01em;
+  font-variant-numeric:tabular-nums}
+.stat .l{font-family:"JetBrains Mono",monospace;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--faint);margin-top:6px}
+@media(max-width:700px){.stats-in{grid-template-columns:repeat(2,1fr)}}
+
+/* ---------- section scaffolding ---------- */
+section{padding-block:clamp(56px,9vw,104px)}
+.sec-head{max-width:60ch;margin-bottom:clamp(32px,5vw,52px)}
+.sec-head h2{font-size:clamp(28px,4.4vw,46px);letter-spacing:-.015em;margin-top:14px}
+.sec-head p{color:var(--muted);margin-top:16px;font-size:18px}
+
+/* ---------- story ---------- */
+.story-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,5vw,56px)}
+.story-body p+p{margin-top:18px}
+.story-body{color:var(--muted);font-size:18px}
+.story-body b{color:var(--fg);font-weight:600}
+.timeline{display:flex;flex-direction:column;gap:2px;border-left:2px solid var(--line);padding-left:26px}
+.tl{position:relative;padding:14px 0}
+.tl::before{content:"";position:absolute;left:-33px;top:19px;width:11px;height:11px;border-radius:50%;
+  background:var(--bg);border:2px solid var(--accent)}
+.tl .yr{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--accent);letter-spacing:.05em}
+.tl .ev{font-weight:600;margin-top:2px}
+.tl .ds{color:var(--muted);font-size:15px;margin-top:2px}
+@media(max-width:760px){.story-grid{grid-template-columns:1fr}}
+
+/* ---------- work ---------- */
+.work-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:26px 26px 24px;
+  display:flex;flex-direction:column;gap:12px;transition:.25s}
+.card:hover{transform:translateY(-3px);box-shadow:var(--shadow);border-color:color-mix(in srgb,var(--accent) 40%,var(--line))}
+.card.feature{grid-column:span 2;background:linear-gradient(135deg,var(--accent-soft),var(--surface))}
+.card-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.card h3{font-size:24px;letter-spacing:-.01em}
+.card.feature h3{font-size:clamp(28px,3.4vw,36px)}
+.badge{font-family:"JetBrains Mono",monospace;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;
+  padding:5px 10px;border-radius:999px;white-space:nowrap}
+.b-solo{background:var(--accent);color:var(--on-accent)}
+.b-team{background:var(--accent-soft);color:var(--accent)}
+.b-oss{border:1px solid var(--line);color:var(--muted)}
+.card p{color:var(--muted);font-size:15.5px;line-height:1.55}
+.card.feature p{font-size:17px;max-width:60ch}
+.metrics{display:flex;flex-wrap:wrap;gap:18px;margin-top:4px;font-family:"JetBrains Mono",monospace;font-size:12.5px;color:var(--faint)}
+.metrics b{color:var(--fg);font-weight:500}
+@media(max-width:760px){.work-grid{grid-template-columns:1fr}.card.feature{grid-column:span 1}}
+
+/* ---------- writing ---------- */
+.writing-list{display:flex;flex-direction:column}
+.post{display:flex;align-items:baseline;gap:20px;padding:22px 4px;border-top:1px solid var(--line);transition:.2s}
+.post:last-child{border-bottom:1px solid var(--line)}
+.post:hover{padding-inline:14px 4px;background:var(--surface)}
+.post .pt{font-family:"Fraunces",serif;font-size:clamp(19px,2.4vw,24px);font-weight:500;flex:1;min-width:0}
+.post .pm{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--faint);white-space:nowrap}
+.post .arrow{color:var(--accent);opacity:0;transition:.2s}
+.post:hover .arrow{opacity:1;transform:translateX(3px)}
+@media(max-width:620px){.post{flex-wrap:wrap;gap:4px}.post .pt{flex:1 0 100%}}
+
+/* ---------- recognition ---------- */
+.rec-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.rec{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px}
+.rec .rl{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.rec .rt{font-family:"Fraunces",serif;font-size:19px;margin-top:8px;font-weight:500}
+.rec .rd{color:var(--muted);font-size:14px;margin-top:4px}
+@media(max-width:760px){.rec-grid{grid-template-columns:1fr}}
+
+/* ---------- hub / follow ---------- */
+.hub{background:var(--surface);border-block:1px solid var(--line)}
+.hub-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:8px}
+.link{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 20px;
+  border:1px solid var(--line);border-radius:12px;background:var(--bg);transition:.2s}
+.link:hover{border-color:var(--accent);transform:translateY(-2px)}
+.link .lmeta{display:flex;flex-direction:column}
+.link .lname{font-weight:600}
+.link .lsub{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--faint)}
+.link .go{color:var(--accent)}
+@media(max-width:760px){.hub-grid{grid-template-columns:1fr}}
+
+/* ---------- footer ---------- */
+footer{padding-block:60px 48px}
+.foot-cta{text-align:center;max-width:40ch;margin-inline:auto}
+.foot-cta h2{font-size:clamp(30px,5vw,52px);letter-spacing:-.02em}
+.foot-cta p{color:var(--muted);margin-top:16px}
+.mail{display:inline-flex;align-items:center;gap:10px;margin-top:26px;font-family:"JetBrains Mono",monospace;
+  font-size:14px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:10px 18px}
+.copy-btn{cursor:pointer;color:var(--accent);background:none;border:none;font:inherit;padding:0}
+.foot-bottom{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-top:64px;
+  padding-top:24px;border-top:1px solid var(--line);color:var(--faint);font-size:13px;
+  font-family:"JetBrains Mono",monospace}
+
+/* ---------- reveal ---------- */
+.html.js .reveal{opacity:0;transform:translateY(16px)}
+@media (prefers-reduced-motion:no-preference){
+  html.js .reveal{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
+}
+html.js .reveal.in{opacity:1;transform:none}
+</style>
+</head>
+<body>
+
+<nav class="nav" id="nav">
+  <div class="nav-in">
+    <a href="#top" class="brand">Huzefa<b>.</b></a>
+    <div class="nav-links">
+      <a href="#story">Story</a>
+      <a href="#work">Work</a>
+      <a href="#writing">Writing</a>
+      <a href="#connect">Connect</a>
+    </div>
+    <div class="nav-right">
+      <button class="theme-btn" id="theme" aria-label="Toggle theme">
+        <svg id="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+      <a href="https://www.linkedin.com/in/huzefanalkheda/" target="_blank" rel="noopener" class="btn btn-primary">Follow</a>
+    </div>
+  </div>
+</nav>
+
+<main id="top">
+
+  <!-- HERO -->
+  <header class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="eyebrow">AI Growth Engineer · Dubai</span>
+        <h1>I build the<br>whole <em>thing.</em></h1>
+        <p class="hero-lead">From a college medical-device patent to open-source medical LLMs to full-stack AI products shipped in Dubai — I take an idea and turn it into a <b>finished product</b>, end to end.</p>
+        <div class="cta-row">
+          <a href="#work" class="btn btn-primary">See the work ↓</a>
+          <a href="#story" class="btn btn-ghost">My story</a>
+        </div>
+      </div>
+      <div class="hero-portrait reveal">
+        <div class="frame">
+          <picture>
+            <source srcset="/huzefa.webp" type="image/webp">
+            <img src="/huzefa.png" alt="Huzefa Nalkheda Wala" width="400" height="500">
+          </picture>
+          <div class="tag"><span class="dot"></span>Building AI at Ruby CRM</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- STATS -->
+  <div class="stats">
+    <div class="wrap" style="padding-block:0">
+      <div class="stats-in">
+        <div class="stat reveal"><div class="n">3,788</div><div class="l">LinkedIn followers</div></div>
+        <div class="stat reveal"><div class="n">5,000+</div><div class="l">Open-source downloads</div></div>
+        <div class="stat reveal"><div class="n">2,300+</div><div class="l">Commits shipped</div></div>
+        <div class="stat reveal"><div class="n">8+</div><div class="l">Products built</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STORY -->
+  <section id="story">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <span class="eyebrow">The story</span>
+        <h2>From India to Dubai, building at the edge of AI and healthcare.</h2>
+      </div>
+      <div class="story-grid">
+        <div class="story-body reveal">
+          <p>I didn't start with a title or a team. I started with curiosity — taking apart problems in healthcare and asking whether technology could actually solve them.</p>
+          <p>That curiosity turned into a <b>registered medical-device design</b> while I was still in college, then into <b>MedGenius</b> — an open-source medical LLM and a 76,000-row medical dataset that researchers and developers around the world now use.</p>
+          <p>Today I'm an <b>AI Growth Engineer in Dubai</b>, building production AI products end to end: backend, frontend, AI, and the systems that tie them together. Same curiosity. Bigger problems.</p>
+        </div>
+        <div class="timeline reveal">
+          <div class="tl"><div class="yr">2019 →</div><div class="ev">Learning in public</div><div class="ds">Self-taught, hackathons, 100 days of code, IBM Call for Code.</div></div>
+          <div class="tl"><div class="yr">2022</div><div class="ev">A patent in college</div><div class="ds">Co-inventor on a registered medical-device design (No. 375474-001).</div></div>
+          <div class="tl"><div class="yr">2024</div><div class="ev">MedGenius & DoctorAI</div><div class="ds">Fine-tuned open-source medical LLMs + a 76K medical dataset.</div></div>
+          <div class="tl"><div class="yr">2024 →</div><div class="ev">Dubai, full-stack AI</div><div class="ds">AI Product → AI Growth Engineer, shipping real estate AI.</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WORK -->
+  <section id="work">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <span class="eyebrow">Selected work</span>
+        <h2>Products I've shipped — not prototypes.</h2>
+        <p>A mix of things I built solo and things I shipped as part of a team. The verbs are honest.</p>
+      </div>
+      <div class="work-grid">
+
+        <article class="card feature reveal">
+          <div class="card-top"><h3>Ring — AI Sales CRM</h3><span class="badge b-solo">Built solo</span></div>
+          <p>A complete AI sales CRM I designed and shipped by myself — a visual deal pipeline, a full timeline for every account, email and WhatsApp campaigns, and smart automations, with an <span class="hl">AI layer orchestrated through every corner of the product</span>: it writes account recaps, briefs the day ahead, understands plain-English search, and even holds WhatsApp conversations on its own. Backend, frontend, AI, messaging — all me.</p>
+          <div class="metrics"><span>Django API</span><span>Next.js dashboard</span><span>WhatsApp service</span><span><b>One person, start to finish</b></span></div>
+        </article>
+
+        <article class="card reveal">
+          <div class="card-top"><h3>RubyCRM</h3><span class="badge b-team">With the team</span></div>
+          <p>An AI-powered real-estate CRM for the UAE, with <span class="hl">AI orchestrated across every layer</span>. I architected and shipped its Document Intelligence, WhatsApp AI, and intelligent dashboards.</p>
+          <div class="metrics"><span><b>127</b> merged PRs</span><span>AI · mobile · dashboards</span></div>
+        </article>
+
+        <article class="card reveal">
+          <div class="card-top"><h3>MedGenius &amp; DoctorAI</h3><span class="badge b-oss">Open source</span></div>
+          <p>Fine-tuned open-source medical LLMs (LLaMA-3.2B &amp; an 8B model) for diagnostics and clinical reasoning, published on Hugging Face &amp; Kaggle.</p>
+          <div class="metrics"><span><b>5,000+</b> downloads</span><span>LoRA / QLoRA</span></div>
+        </article>
+
+        <article class="card reveal">
+          <div class="card-top"><h3>Medical Intelligence Dataset</h3><span class="badge b-oss">Open source</span></div>
+          <p>A curated dataset of diseases, symptoms, treatments and patient–doctor dialogue — used by researchers and developers building healthcare AI.</p>
+          <div class="metrics"><span><b>76,000+</b> rows</span><span>HF · Kaggle</span></div>
+        </article>
+
+        <article class="card reveal">
+          <div class="card-top"><h3>claude-code-optimizer</h3><span class="badge b-solo">Built solo</span></div>
+          <p>An open-source toolkit to cut Claude Code token usage — 22 skills, 8 hooks, 6 rules, one install. My most-starred project.</p>
+          <div class="metrics"><span><b>★12</b> on GitHub</span><span>Developer tooling</span></div>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- WRITING -->
+  <section id="writing">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <span class="eyebrow">Writing</span>
+        <h2>Breaking down AI, in public.</h2>
+      </div>
+      <div class="writing-list reveal">
+        <a class="post" href="#"><span class="pt">How to build production RAG systems</span><span class="pm">Deep dive</span><span class="arrow">→</span></a>
+        <a class="post" href="#"><span class="pt">Fine-tuning LLaMA for medical AI</span><span class="pm">Deep dive</span><span class="arrow">→</span></a>
+        <a class="post" href="#"><span class="pt">Optimizing vector database performance</span><span class="pm">Deep dive</span><span class="arrow">→</span></a>
+        <a class="post" href="https://huzefanalkheda.medium.com/" target="_blank" rel="noopener"><span class="pt">Byte Latent Transformer (BLT): beyond tokenization</span><span class="pm">Medium · 2024</span><span class="arrow">→</span></a>
+        <a class="post" href="https://huzefanalkheda.medium.com/" target="_blank" rel="noopener"><span class="pt">Illuminate the Black Box: Explainable AI &amp; Automation</span><span class="pm">Medium · 2025</span><span class="arrow">→</span></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- RECOGNITION -->
+  <section id="recognition" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <span class="eyebrow">Recognition</span>
+        <h2>Receipts.</h2>
+      </div>
+      <div class="rec-grid">
+        <div class="rec reveal"><div class="rl">Education</div><div class="rt">AI &amp; ML, IIT Ropar</div><div class="rd">Advanced certification in artificial intelligence.</div></div>
+        <div class="rec reveal"><div class="rl">Patent</div><div class="rt">Medical-device design</div><div class="rd">Co-inventor, registered No. 375474-001.</div></div>
+        <div class="rec reveal"><div class="rl">Wins</div><div class="rt">Startup Fest &amp; IBM Hack</div><div class="rd">Winner, Vadodara Startup Fest &amp; IBM World Hack Challenge.</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HUB -->
+  <section class="hub" id="connect">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <span class="eyebrow">Find me everywhere</span>
+        <h2>One place, every platform.</h2>
+      </div>
+      <div class="hub-grid reveal">
+        <a class="link" href="https://www.linkedin.com/in/huzefanalkheda/" target="_blank" rel="noopener"><div class="lmeta"><span class="lname">LinkedIn</span><span class="lsub">3,788 followers</span></div><span class="go">↗</span></a>
+        <a class="link" href="https://huggingface.co/huzaifa525" target="_blank" rel="noopener"><div class="lmeta"><span class="lname">Hugging Face</span><span class="lsub">Models &amp; datasets</span></div><span class="go">↗</span></a>
+        <a class="link" href="https://github.com/huzaifa525" target="_blank" rel="noopener"><div class="lmeta"><span class="lname">GitHub</span><span class="lsub">@huzaifa525</span></div><span class="go">↗</span></a>
+        <a class="link" href="https://huzefanalkheda.medium.com/" target="_blank" rel="noopener"><div class="lmeta"><span class="lname">Medium</span><span class="lsub">Writing</span></div><span class="go">↗</span></a>
+        <a class="link" href="https://www.kaggle.com/huzefanalkheda" target="_blank" rel="noopener"><div class="lmeta"><span class="lname">Kaggle</span><span class="lsub">Datasets</span></div><span class="go">↗</span></a>
+        <a class="link" href="https://twitter.com/huzefanalkheda" target="_blank" rel="noopener"><div class="lmeta"><span class="lname">X / Twitter</span><span class="lsub">@huzefanalkheda</span></div><span class="go">↗</span></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="wrap">
+      <div class="foot-cta reveal">
+        <span class="eyebrow" style="justify-content:center">Let's build</span>
+        <h2>Building in AI, MedTech or deep tech?</h2>
+        <p>I'm always up for a conversation about products worth building.</p>
+        <div class="mail"><span id="email">huzaifanalkhedaemp@gmail.com</span><button class="copy-btn" id="copy">copy</button></div>
+      </div>
+      <div class="foot-bottom">
+        <span>© 2026 Huzefa Nalkheda Wala</span>
+        <span>India → Dubai · Still building 🚀</span>
+      </div>
+    </div>
+  </footer>
+
+</main>
+
+<script>
+(function(){
+  "use strict";
+  document.documentElement.classList.remove("no-js");
+  document.documentElement.classList.add("js");
+
+  /* theme */
+  var root=document.documentElement, tbtn=document.getElementById("theme");
+  function stored(){try{return localStorage.getItem("theme")}catch(e){return null}}
+  var saved=stored(); if(saved){root.setAttribute("data-theme",saved)}
+  tbtn.addEventListener("click",function(){
+    var cur=root.getAttribute("data-theme");
+    var isDark=cur?cur==="dark":matchMedia("(prefers-color-scheme:dark)").matches;
+    var next=isDark?"light":"dark";
+    root.setAttribute("data-theme",next);
+    try{localStorage.setItem("theme",next)}catch(e){}
+  });
+
+  /* nav shadow */
+  var nav=document.getElementById("nav");
+  addEventListener("scroll",function(){nav.classList.toggle("scrolled",scrollY>12)},{passive:true});
+
+  /* reveal */
+  var els=document.querySelectorAll(".reveal");
+  if(!("IntersectionObserver" in window)){els.forEach(function(e){e.classList.add("in")});}
+  else{var io=new IntersectionObserver(function(en){en.forEach(function(x){if(x.isIntersecting){x.target.classList.add("in");io.unobserve(x.target)}})},{threshold:.12,rootMargin:"0px 0px -6%"});els.forEach(function(e){io.observe(e)});}
+
+  /* copy email */
+  var cp=document.getElementById("copy");
+  cp.addEventListener("click",function(){
+    var t=document.getElementById("email").textContent;
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){cp.textContent="copied ✓";setTimeout(function(){cp.textContent="copy"},1600)}).catch(sel)}
+    else sel();
+    function sel(){var r=document.createRange();r.selectNode(document.getElementById("email"));var s=getSelection();s.removeAllRanges();s.addRange(r)}
+  });
+})();
+</script>
+</body>
+</html>
