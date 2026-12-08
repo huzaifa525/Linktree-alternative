@@ -16,16 +16,13 @@ Here's exactly how we did it, with code examples and real metrics.
 
 Our initial RAG system architecture:
 
-```
-User Query (50ms)
-    ↓
-Embedding Generation (200ms)
-    ↓
-Vector Search (1500ms)  ⬅️ BOTTLENECK
-    ↓
-LLM Generation (350ms)
-───────────────────────
-Total: 2.1 seconds
+```mermaid
+flowchart TD
+    A["User Query · 50ms"] --> B["Embedding Generation · 200ms"]
+    B --> C["Vector Search · 1500ms<br/>BOTTLENECK"]:::bottleneck
+    C --> D["LLM Generation · 350ms"]
+    D --> E(["Total: 2.1 s"])
+    classDef bottleneck fill:#fde8e8,stroke:#b42318,color:#7a271a
 ```
 
 **Vector search was taking 71% of total time.**
@@ -534,22 +531,17 @@ Key metrics to track:
 
 After all optimizations:
 
-```
-User Query (50ms)
-    ↓
-Embedding Generation (80ms)  ⬅️ BGE faster than OpenAI
-    ↓
-Redis Cache Check (12ms)     ⬅️ 50% hit rate
-    ↓ (50% miss)
-Metadata Filtering (20ms)    ⬅️ Reduce search space
-    ↓
-HNSW Vector Search (280ms)   ⬅️ Optimized index + smaller dims
-    ↓
-LLM Generation (350ms)
-───────────────────────────────
-Cache Hit: 442ms (79% faster)
-Cache Miss: 850ms (60% faster)
-Effective: 646ms (69% faster)
+```mermaid
+flowchart TD
+    A["User Query · 50ms"] --> B["Embedding Generation · 80ms<br/>BGE faster than OpenAI"]
+    B --> C{"Redis Cache Check · 12ms"}
+    C -->|"hit · 50%"| H(["Cache Hit: 442ms<br/>79% faster"])
+    C -->|"miss · 50%"| D["Metadata Filtering · 20ms<br/>reduce search space"]
+    D --> E["HNSW Vector Search · 280ms<br/>optimized index + smaller dims"]
+    E --> F["LLM Generation · 350ms"]
+    F --> M(["Cache Miss: 850ms<br/>60% faster"])
+    H --> R(["Effective avg: 646ms · 69% faster"])
+    M --> R
 ```
 
 ## Performance Summary

@@ -91,7 +91,8 @@ layout: default
 }
 </script>
 
-<article class="container reading" itemscope itemtype="https://schema.org/BlogPosting">
+<div class="container post-grid">
+<article class="post-main" itemscope itemtype="https://schema.org/BlogPosting">
     <a href="{{ site.baseurl }}/blog/" class="backlink">← Back to writing</a>
 
     <header class="article-head">
@@ -147,6 +148,8 @@ layout: default
     </aside>
     {% endif %}
 </article>
+    <aside class="post-aside"><nav class="toc" id="toc" aria-label="On this page"></nav></aside>
+</div>
 
 <script>
 function copyPostLink(text, btn){
@@ -155,6 +158,29 @@ function copyPostLink(text, btn){
     }
 }
 document.addEventListener('DOMContentLoaded', function () {
+    // Build "On this page" table of contents + scroll-spy
+    (function(){
+        var toc=document.getElementById('toc'); if(!toc) return;
+        var heads=document.querySelectorAll('.prose h2, .prose h3');
+        var aside=document.querySelector('.post-aside');
+        if(heads.length < 3){ if(aside) aside.style.display='none'; return; }
+        var ul=document.createElement('ul'), links=[];
+        heads.forEach(function(h,i){
+            if(!h.id) h.id='sec-'+i;
+            var li=document.createElement('li'); if(h.tagName==='H3') li.className='sub';
+            var a=document.createElement('a'); a.href='#'+h.id; a.textContent=h.textContent;
+            li.appendChild(a); ul.appendChild(li); links.push({a:a,h:h});
+        });
+        var t=document.createElement('div'); t.className='toc-title'; t.textContent='On this page';
+        toc.appendChild(t); toc.appendChild(ul);
+        if('IntersectionObserver' in window){
+            var io=new IntersectionObserver(function(ents){
+                ents.forEach(function(e){ if(e.isIntersecting){ links.forEach(function(l){ l.a.classList.toggle('active', l.h===e.target); }); } });
+            },{rootMargin:'0px 0px -75% 0px'});
+            heads.forEach(function(h){ io.observe(h); });
+        }
+    })();
+
     document.querySelectorAll('.prose pre').forEach(function(block){
         if(block.parentElement.classList.contains('code-wrap')) return;
         if(block.querySelector('code.language-mermaid')) return;
