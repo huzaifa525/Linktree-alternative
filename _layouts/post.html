@@ -52,12 +52,6 @@ layout: default
       "articleSection": "{{ page.categories | first }}",
       "inLanguage": "en-US",
       "isAccessibleForFree": true,
-      "citation": [
-        {
-          "@type": "CreativeWork",
-          "name": "Official documentation and research papers cited in this article"
-        }
-      ],
       "about": [
         {% for keyword in page.tags %}
         {
@@ -73,24 +67,9 @@ layout: default
       "@type": "BreadcrumbList",
       "@id": "{{ page.url | absolute_url }}#breadcrumb",
       "itemListElement": [
-        {
-          "@type": "ListItem",
-          "position": 1,
-          "name": "Home",
-          "item": "{{ site.url }}"
-        },
-        {
-          "@type": "ListItem",
-          "position": 2,
-          "name": "Blog",
-          "item": "{{ site.url }}/blog/"
-        },
-        {
-          "@type": "ListItem",
-          "position": 3,
-          "name": "{{ page.title | escape }}",
-          "item": "{{ page.url | absolute_url }}"
-        }
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "{{ site.url }}" },
+        { "@type": "ListItem", "position": 2, "name": "Writing", "item": "{{ site.url }}/blog/" },
+        { "@type": "ListItem", "position": 3, "name": "{{ page.title | escape }}", "item": "{{ page.url | absolute_url }}" }
       ]
     },
     {
@@ -101,273 +80,92 @@ layout: default
       "familyName": "Nalkheda Wala",
       "email": "{{ site.author_details.contact }}",
       "jobTitle": "{{ site.author_details.role }}",
-      "worksFor": {
-        "@type": "Organization",
-        "name": "{{ site.author_details.organization }}"
-      },
-      "alumniOf": {
-        "@type": "EducationalOrganization",
-        "name": "IIT Ropar"
-      },
+      "worksFor": { "@type": "Organization", "name": "{{ site.author_details.organization }}" },
+      "alumniOf": { "@type": "EducationalOrganization", "name": "IIT Ropar" },
       "knowsAbout": {{ site.author_details.expertise | jsonify }},
-      "hasCredential": {{ site.author_details.credentials | jsonify }},
       "sameAs": {{ site.social.links | jsonify }},
       "url": "{{ site.url }}",
       "image": "{{ site.url }}/huzefa.jpg"
-    },
-    {
-      "@type": "WebSite",
-      "@id": "{{ site.url }}/#website",
-      "url": "{{ site.url }}",
-      "name": "{{ site.title }}",
-      "description": "{{ site.description }}",
-      "publisher": {
-        "@id": "{{ site.url }}/#person"
-      },
-      "potentialAction": {
-        "@type": "SearchAction",
-        "target": "{{ site.url }}/blog/?q={search_term_string}",
-        "query-input": "required name=search_term_string"
-      }
     }
   ]
 }
 </script>
 
-<section class="blog-post-container">
-    <div class="container">
-        <!-- Blog Post Header -->
-        <article class="blog-post fade-in" itemscope itemtype="https://schema.org/BlogPosting">
-            <header class="post-header">
-                <a href="{{ site.baseurl }}/blog/" class="back-to-blog">
-                    <i class="fas fa-arrow-left"></i> Back to Blog
-                </a>
+<article class="container reading" itemscope itemtype="https://schema.org/BlogPosting">
+    <a href="{{ site.baseurl }}/blog/" class="backlink">← Back to writing</a>
 
-                <div class="post-meta-top">
-                    <time datetime="{{ page.date | date_to_xmlschema }}" class="post-date" itemprop="datePublished">
-                        <i class="far fa-calendar"></i> {{ page.date | date: "%B %d, %Y" }}
-                    </time>
-                    <meta itemprop="dateModified" content="{{ page.last_modified_at | default: page.date | date_to_xmlschema }}">
-                    <span class="post-read-time">
-                        <i class="far fa-clock"></i>
-                        <span itemprop="timeRequired">{{ content | number_of_words | divided_by: 200 | plus: 1 }} min read</span>
-                    </span>
-                </div>
-
-                <h1 class="post-title" itemprop="headline">{{ page.title }}</h1>
-
-                {% if page.description %}
-                <p class="post-description" itemprop="description">{{ page.description }}</p>
-                {% endif %}
-
-                <div class="post-meta">
-                    <div class="post-author" itemprop="author" itemscope itemtype="https://schema.org/Person">
-                        <img src="{{ site.baseurl }}/huzefa.jpg" alt="Huzefa Nalkheda Wala" class="author-avatar" itemprop="image">
-                        <div class="author-info">
-                            <span class="author-name" itemprop="name">{{ page.author | default: site.author }}</span>
-                            <span class="author-title" itemprop="jobTitle">AI Product Engineer at CleverFlow</span>
-                        </div>
-                        <meta itemprop="url" content="{{ site.url }}">
-                    </div>
-
-                    {% if page.tags %}
-                    <div class="post-tags">
-                        {% for tag in page.tags %}
-                        <span class="tag" itemprop="keywords">{{ tag }}</span>
-                        {% endfor %}
-                    </div>
-                    {% endif %}
-                </div>
-
-                <!-- Hidden metadata for AI search engines -->
-                <meta itemprop="wordCount" content="{{ content | number_of_words }}">
-                <meta itemprop="inLanguage" content="en-US">
-                <meta itemprop="isAccessibleForFree" content="true">
-                <link itemprop="mainEntityOfPage" href="{{ page.url | absolute_url }}">
-            </header>
-
-            <!-- Blog Post Content -->
-            <div class="post-content" itemprop="articleBody">
-                {{ content }}
-            </div>
-
-            <!-- Publisher metadata (hidden, for AI search engines) -->
-            <div itemprop="publisher" itemscope itemtype="https://schema.org/Organization" style="display:none;">
-                <meta itemprop="name" content="{{ site.title }}">
-                <div itemprop="logo" itemscope itemtype="https://schema.org/ImageObject">
-                    <meta itemprop="url" content="{{ site.url }}{{ site.logo }}">
-                </div>
-            </div>
-
-            <!-- Blog Post Footer -->
-            <footer class="post-footer">
-                <div class="post-share">
-                    <h3>Share this post</h3>
-                    <div class="share-buttons">
-                        <a href="https://twitter.com/intent/tweet?text={{ page.title | uri_escape }}&url={{ site.url }}{{ page.url }}&via=huzefanalkheda"
-                           target="_blank"
-                           class="share-btn twitter"
-                           aria-label="Share on Twitter">
-                            <i class="fab fa-twitter"></i> Twitter
-                        </a>
-                        <a href="https://www.linkedin.com/sharing/share-offsite/?url={{ site.url }}{{ page.url }}"
-                           target="_blank"
-                           class="share-btn linkedin"
-                           aria-label="Share on LinkedIn">
-                            <i class="fab fa-linkedin"></i> LinkedIn
-                        </a>
-                        <a href="https://www.facebook.com/sharer/sharer.php?u={{ site.url }}{{ page.url }}"
-                           target="_blank"
-                           class="share-btn facebook"
-                           aria-label="Share on Facebook">
-                            <i class="fab fa-facebook"></i> Facebook
-                        </a>
-                        <button onclick="copyToClipboard('{{ site.url }}{{ page.url }}')"
-                                class="share-btn copy"
-                                aria-label="Copy link">
-                            <i class="fas fa-link"></i> Copy Link
-                        </button>
-                    </div>
-                </div>
-
-                <div class="author-bio">
-                    <img src="{{ site.baseurl }}/huzefa.jpg" alt="Huzefa Nalkheda Wala" class="author-bio-avatar">
-                    <div class="author-bio-content">
-                        <h3>About the Author</h3>
-                        <h4>{{ page.author | default: site.author }}</h4>
-                        <p>AI Product Engineer at CleverFlow building Ruby CRM, specialising in LLMs, RAG systems and LLM observability. Co-inventor on a registered medical-device design (No. 375474-001) and holder of IIT Ropar's AI certification. Creator of MedGenius LLaMA-3.2B, DoctorAI-8B and a 76K medical dataset.</p>
-                        <div class="author-social">
-                            <a href="https://github.com/huzaifa525" target="_blank" aria-label="GitHub">
-                                <i class="fab fa-github"></i>
-                            </a>
-                            <a href="https://linkedin.com/in/huzefanalkheda" target="_blank" aria-label="LinkedIn">
-                                <i class="fab fa-linkedin"></i>
-                            </a>
-                            <a href="https://huggingface.co/huzaifa525" target="_blank" aria-label="HuggingFace">
-                                <i class="fas fa-face-smile"></i>
-                            </a>
-                            <a href="https://medium.com/@huzefanalkheda" target="_blank" aria-label="Medium">
-                                <i class="fab fa-medium"></i>
-                            </a>
-                        </div>
-                    </div>
-                </div>
-            </footer>
-        </article>
-
-        <!-- Related Posts -->
-        {% if site.related_posts.size > 0 %}
-        <aside class="related-posts">
-            <h2>Related Posts</h2>
-            <div class="related-posts-grid">
-                {% for post in site.related_posts limit:3 %}
-                <a href="{{ post.url | relative_url }}" class="related-post-card">
-                    <time datetime="{{ post.date | date_to_xmlschema }}">
-                        {{ post.date | date: "%b %d, %Y" }}
-                    </time>
-                    <h3>{{ post.title }}</h3>
-                    {% if post.description %}
-                    <p>{{ post.description | truncate: 120 }}</p>
-                    {% endif %}
-                    <span class="read-more">Read more <i class="fas fa-arrow-right"></i></span>
-                </a>
-                {% endfor %}
-            </div>
-        </aside>
+    <header class="article-head">
+        <span class="eyebrow">{{ page.date | date: "%B %Y" }}{% if page.tags %} · {{ page.tags | first }}{% endif %}</span>
+        <h1 itemprop="headline">{{ page.title }}</h1>
+        {% if page.description %}<p style="color:var(--muted);font-size:19px;margin-top:16px" itemprop="description">{{ page.description }}</p>{% endif %}
+        <div class="article-meta">
+            <span>{{ page.author | default: site.author }}</span>
+            <time datetime="{{ page.date | date_to_xmlschema }}" itemprop="datePublished">{{ page.date | date: "%B %d, %Y" }}</time>
+            <span itemprop="timeRequired">{{ content | number_of_words | divided_by: 200 | plus: 1 }} min read</span>
+        </div>
+        {% if page.tags %}
+        <div class="tags">{% for tag in page.tags %}<span class="tag" itemprop="keywords">{{ tag }}</span>{% endfor %}</div>
         {% endif %}
+        <meta itemprop="dateModified" content="{{ page.last_modified_at | default: page.date | date_to_xmlschema }}">
+        <meta itemprop="wordCount" content="{{ content | number_of_words }}">
+        <link itemprop="mainEntityOfPage" href="{{ page.url | absolute_url }}">
+    </header>
+
+    <div class="prose" itemprop="articleBody">
+        {{ content }}
     </div>
-</section>
+
+    <footer style="margin-top:52px;border-top:1px solid var(--line);padding-top:30px">
+        <div class="eyebrow" style="margin-bottom:12px">Share</div>
+        <div style="display:flex;flex-wrap:wrap;gap:10px">
+            <a class="tag" href="https://twitter.com/intent/tweet?text={{ page.title | uri_escape }}&url={{ site.url }}{{ page.url }}&via=huzefanalkheda" target="_blank" rel="noopener">Twitter / X</a>
+            <a class="tag" href="https://www.linkedin.com/sharing/share-offsite/?url={{ site.url }}{{ page.url }}" target="_blank" rel="noopener">LinkedIn</a>
+            <button class="tag" type="button" style="cursor:pointer;background:none" onclick="copyPostLink('{{ site.url }}{{ page.url }}',this)">Copy link</button>
+        </div>
+
+        <div style="display:flex;gap:16px;align-items:flex-start;margin-top:36px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px">
+            <img src="{{ site.baseurl }}/huzefa.jpg" alt="Huzefa Nalkheda Wala" width="56" height="56" style="width:56px;height:56px;border-radius:50%;object-fit:cover;flex:none">
+            <div>
+                <div style="font-family:'Fraunces',serif;font-size:19px;font-weight:500">{{ page.author | default: site.author }}</div>
+                <p style="color:var(--muted);font-size:15px;margin:6px 0 0">AI Growth Engineer at Ruby CRM (CleverFlow), Dubai — full-stack AI products, end to end. Creator of MedGenius LLaMA-3.2B, DoctorAI, and a 76K medical dataset.</p>
+            </div>
+        </div>
+    </footer>
+
+    {% if site.related_posts.size > 0 %}
+    <aside style="margin-top:52px">
+        <h2 style="font-size:26px;margin-bottom:6px">More writing</h2>
+        <div class="blog-list">
+            {% for post in site.related_posts limit:3 %}
+            <a href="{{ post.url | relative_url }}" class="blog-card">
+                <span class="meta">{{ post.date | date: "%b %d, %Y" }}</span>
+                <h3>{{ post.title }}</h3>
+                {% if post.description %}<p>{{ post.description | truncate: 120 }}</p>{% endif %}
+            </a>
+            {% endfor %}
+        </div>
+    </aside>
+    {% endif %}
+</article>
 
 <script>
-// Copy to clipboard for share buttons
-function copyToClipboard(text) {
-    navigator.clipboard.writeText(text).then(() => {
-        const btn = event.target.closest('.share-btn');
-        const originalHTML = btn.innerHTML;
-        btn.innerHTML = '<i class="fas fa-check"></i> Copied!';
-        btn.style.background = 'linear-gradient(135deg, #00ff88, #00d4ff)';
-        setTimeout(() => {
-            btn.innerHTML = originalHTML;
-            btn.style.background = '';
-        }, 2000);
-    });
+function copyPostLink(text, btn){
+    if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(function(){var o=btn.textContent;btn.textContent="Copied ✓";setTimeout(function(){btn.textContent=o;},1600);});
+    }
 }
-
-// Add copy buttons to all code blocks
-document.addEventListener('DOMContentLoaded', () => {
-    const codeBlocks = document.querySelectorAll('.post-content pre');
-
-    codeBlocks.forEach((block, index) => {
-        // Skip if already wrapped
-        if (block.parentElement.classList.contains('code-block-wrapper')) return;
-
-        // Wrap pre in a div for positioning
-        const wrapper = document.createElement('div');
-        wrapper.className = 'code-block-wrapper';
-        block.parentNode.insertBefore(wrapper, block);
-        wrapper.appendChild(block);
-
-        // Create copy button
-        const copyBtn = document.createElement('button');
-        copyBtn.className = 'copy-code-btn';
-        copyBtn.innerHTML = '<i class="fas fa-copy"></i> Copy';
-        copyBtn.setAttribute('aria-label', 'Copy code to clipboard');
-
-        // Add click handler
-        copyBtn.addEventListener('click', (e) => {
-            e.preventDefault();
-
-            const code = block.querySelector('code');
-            let text = code ? code.textContent : block.textContent;
-
-            // Clean up the text - remove line numbers if present
-            text = text.split('\n').map(line => {
-                // Remove leading line numbers (e.g., "1→", "123→")
-                return line.replace(/^\s*\d+→\s*/, '');
-            }).join('\n').trim();
-
-            navigator.clipboard.writeText(text).then(() => {
-                // Show success state
-                copyBtn.innerHTML = '<i class="fas fa-check"></i> Copied!';
-                copyBtn.classList.add('copied');
-
-                // Reset after 2 seconds
-                setTimeout(() => {
-                    copyBtn.innerHTML = '<i class="fas fa-copy"></i> Copy';
-                    copyBtn.classList.remove('copied');
-                }, 2000);
-            }).catch(err => {
-                console.error('Failed to copy:', err);
-                copyBtn.innerHTML = '<i class="fas fa-times"></i> Failed';
-                setTimeout(() => {
-                    copyBtn.innerHTML = '<i class="fas fa-copy"></i> Copy';
-                }, 2000);
-            });
+document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.prose pre').forEach(function(block){
+        if(block.parentElement.classList.contains('code-wrap')) return;
+        var w=document.createElement('div');w.className='code-wrap';w.style.position='relative';
+        block.parentNode.insertBefore(w, block); w.appendChild(block);
+        var b=document.createElement('button');b.type='button';b.textContent='Copy';
+        b.style.cssText='position:absolute;top:10px;right:10px;font-family:JetBrains Mono,monospace;font-size:11px;background:rgba(255,255,255,.1);color:#e6edf3;border:1px solid rgba(255,255,255,.2);border-radius:6px;padding:4px 8px;cursor:pointer';
+        b.addEventListener('click', function(){
+            var c=block.querySelector('code'); var t=c?c.textContent:block.textContent;
+            if(navigator.clipboard) navigator.clipboard.writeText(t).then(function(){b.textContent='Copied ✓';setTimeout(function(){b.textContent='Copy';},1600);});
         });
-
-        // Insert copy button
-        wrapper.insertBefore(copyBtn, block);
+        w.appendChild(b);
     });
-
-    // Enhanced Markdown support - render diagrams as pre-formatted text
-    const processMarkdownDiagrams = () => {
-        const content = document.querySelector('.post-content');
-        if (!content) return;
-
-        // Find code blocks that contain ASCII diagrams
-        const diagramPatterns = /[┌┐└┘│─├┤┬┴┼→←↑↓]/;
-
-        codeBlocks.forEach(block => {
-            const code = block.querySelector('code');
-            if (code && diagramPatterns.test(code.textContent)) {
-                block.classList.add('diagram-block');
-                code.style.whiteSpace = 'pre';
-                code.style.fontFamily = "'Courier New', monospace";
-                code.style.lineHeight = '1.2';
-            }
-        });
-    };
-
-    processMarkdownDiagrams();
 });
 </script>

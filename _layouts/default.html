@@ -5,9 +5,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ page.title }} — Huzefa Nalkheda Wala</title>
 
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-YT9VWJT7P5"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-YT9VWJT7P5');
+    </script>
+
     <meta name="description" content="{{ page.description | default: site.description }}">
     <meta name="author" content="{{ page.author | default: site.author }}">
-    <meta name="theme-color" content="#1a1014">
+    <meta name="theme-color" content="#131312">
 
     <!-- Open Graph -->
     <meta property="og:title" content="{{ page.title }} | {{ site.title }}">
@@ -35,88 +44,170 @@
     <link rel="icon" type="image/svg+xml" href="{{ site.baseurl }}/favicon.svg">
     <link rel="apple-touch-icon" href="{{ site.baseurl }}/huzefa.jpg">
 
-    <!-- Fonts: editorial serif + clean sans -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-
-    <!-- Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-
-    <!-- Styles -->
-    <link rel="stylesheet" href="{{ site.baseurl }}/portfolio.css">
-    <link rel="stylesheet" href="{{ site.baseurl }}/blog.css">
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..600;1,9..144,400..500&family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 
     <!-- Syntax highlighting -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 
-    <!-- Jekyll SEO Tag -->
+    <style>
+    /* ===== Monochrome brand (matches card + portfolio) ===== */
+    :root{
+      --bg:#f4f4f1; --surface:#ffffff; --fg:#17181c; --muted:#5f6066; --faint:#8a8b92;
+      --line:#e6e4dd; --accent:#131312; --on-accent:#faf9f6; --dot:#dddbd1; --maxw:960px;
+      color-scheme:light;
+    }
+    @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+      --bg:#0c0d10; --surface:#15161b; --fg:#f1f1ee; --muted:#a2a3ac; --faint:#75767f;
+      --line:rgba(255,255,255,.11); --accent:#f1f1ee; --on-accent:#0c0d10; --dot:rgba(255,255,255,.07);
+      color-scheme:dark;
+    }}
+    :root[data-theme="dark"]{
+      --bg:#0c0d10; --surface:#15161b; --fg:#f1f1ee; --muted:#a2a3ac; --faint:#75767f;
+      --line:rgba(255,255,255,.11); --accent:#f1f1ee; --on-accent:#0c0d10; --dot:rgba(255,255,255,.07);
+      color-scheme:dark;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;color:var(--fg);
+      background:
+        radial-gradient(var(--dot) 1.1px, transparent 1.3px) 0 0 / 22px 22px,
+        radial-gradient(var(--dot) 1.1px, transparent 1.3px) 11px 11px / 22px 22px,
+        var(--bg);
+      font-family:"Hanken Grotesk",system-ui,-apple-system,sans-serif;font-size:17px;line-height:1.65;
+      -webkit-font-smoothing:antialiased;}
+    img{max-width:100%;height:auto;display:block}
+    a{color:inherit}
+    ::selection{background:var(--accent);color:var(--on-accent)}
+    .container{width:100%;max-width:var(--maxw);margin-inline:auto;padding-inline:clamp(20px,5vw,40px)}
+    .reading{max-width:720px}
+    h1,h2,h3,h4{font-family:"Fraunces",Georgia,serif;font-weight:500;line-height:1.12;text-wrap:balance;letter-spacing:-.01em}
+
+    /* nav */
+    .nav{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 86%,transparent);
+      backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--line)}
+    .nav-in{display:flex;align-items:center;justify-content:space-between;gap:16px;height:60px;
+      width:100%;max-width:var(--maxw);margin-inline:auto;padding-inline:clamp(20px,5vw,40px)}
+    .brand{font-family:"Fraunces",serif;font-weight:600;font-size:18px;text-decoration:none;letter-spacing:-.01em}
+    .nav-links{display:flex;gap:24px}
+    .nav-links a{font-size:14.5px;color:var(--muted);text-decoration:none;transition:color .2s}
+    .nav-links a:hover{color:var(--fg)}
+
+    main{padding-block:clamp(40px,7vw,72px) clamp(56px,9vw,96px)}
+
+    /* ===== blog listing ===== */
+    .blog-hero{margin-bottom:48px}
+    .eyebrow{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+    .blog-hero h1,.blog-hero-title{font-size:clamp(34px,6vw,58px);margin:14px 0 0}
+    .blog-hero p,.blog-hero-subtitle{color:var(--muted);font-size:19px;margin-top:14px;max-width:52ch}
+    .gradient-text{font-style:italic}
+    .blog-list{display:flex;flex-direction:column}
+    .blog-card{display:flex;flex-direction:column;gap:8px;padding:26px 2px;border-top:1px solid var(--line);text-decoration:none;color:inherit;transition:padding .2s}
+    .blog-list .blog-card:last-child{border-bottom:1px solid var(--line)}
+    .blog-card:hover{padding-left:12px}
+    .blog-card .meta{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--faint);letter-spacing:.04em}
+    .blog-card h2,.blog-card h3{font-size:clamp(22px,3.2vw,30px);margin:0}
+    .blog-card p{color:var(--muted);font-size:16px;margin:0}
+    .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+    .tag,.tag-pill{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.04em;color:var(--muted);
+      border:1px solid var(--line);border-radius:999px;padding:4px 10px;text-decoration:none}
+
+    /* ===== article (prose) ===== */
+    .article-head{margin-bottom:38px}
+    .article-head h1{font-size:clamp(32px,5.5vw,52px);margin:14px 0 0}
+    .article-meta{font-family:"JetBrains Mono",monospace;font-size:12.5px;color:var(--faint);margin-top:16px;
+      display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+    .prose{font-size:18px;line-height:1.75}
+    .prose > *{margin-block:0 1.1em}
+    .prose h2{font-size:clamp(24px,3.4vw,34px);margin-top:1.8em}
+    .prose h3{font-size:clamp(20px,2.6vw,25px);margin-top:1.5em}
+    .prose a{color:var(--fg);text-decoration:underline;text-decoration-color:var(--faint);text-underline-offset:3px}
+    .prose a:hover{text-decoration-color:var(--fg)}
+    .prose ul,.prose ol{padding-left:1.3em}
+    .prose li{margin-block:.4em}
+    .prose blockquote{margin:1.4em 0;padding:4px 0 4px 20px;border-left:3px solid var(--accent);color:var(--muted);font-style:italic}
+    .prose img{border-radius:10px;border:1px solid var(--line);margin-block:1.4em}
+    .prose code{font-family:"JetBrains Mono",monospace;font-size:.86em;background:var(--surface);
+      border:1px solid var(--line);border-radius:5px;padding:.12em .4em}
+    .prose pre{background:#0d1117;border:1px solid var(--line);border-radius:12px;padding:18px 20px;overflow-x:auto;margin-block:1.5em}
+    .prose pre code{background:none;border:0;padding:0;font-size:14px;line-height:1.6;color:#e6edf3}
+    .prose hr{border:0;border-top:1px solid var(--line);margin-block:2em}
+    .prose table{width:100%;border-collapse:collapse;font-size:15px;display:block;overflow-x:auto}
+    .prose th,.prose td{border:1px solid var(--line);padding:8px 12px;text-align:left}
+
+    .backlink{display:inline-flex;align-items:center;gap:8px;font-family:"JetBrains Mono",monospace;font-size:13px;
+      color:var(--muted);text-decoration:none;margin-bottom:28px}
+    .backlink:hover{color:var(--fg)}
+
+    /* footer */
+    .footer{border-top:1px solid var(--line);background:var(--surface)}
+    .footer .container{display:flex;flex-wrap:wrap;justify-content:space-between;gap:24px;padding-block:40px}
+    .footer-logo{font-family:"Fraunces",serif;font-size:20px;font-weight:500}
+    .footer-tag{color:var(--muted);font-size:14px;margin-top:4px}
+    .footer-col h4{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);margin:0 0 10px}
+    .footer-col a{display:block;color:var(--muted);text-decoration:none;font-size:14.5px;padding:3px 0}
+    .footer-col a:hover{color:var(--fg)}
+    .footer-cols{display:flex;gap:48px;flex-wrap:wrap}
+    .footer-bottom{width:100%;border-top:1px solid var(--line);padding-top:18px;color:var(--faint);
+      font-family:"JetBrains Mono",monospace;font-size:12px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+    /* hide legacy elements from old markup if any remain */
+    .progress,.nav-toggle,.mark{display:none}
+    @media(max-width:640px){.nav-links{gap:16px}.nav-links a:nth-child(3){display:none}}
+    </style>
+
     {% seo %}
 </head>
 <body>
-    <div class="progress" aria-hidden="true"></div>
-
-    <!-- Navigation -->
     <nav class="nav" role="navigation" aria-label="Main">
-        <div class="nav-inner">
-            <a href="{{ site.baseurl }}/" class="nav-logo"><span class="mark">HN</span> Huzefa</a>
-            <ul class="nav-links">
-                <li><a href="{{ site.baseurl }}/#about">About</a></li>
-                <li><a href="{{ site.baseurl }}/#work">Work</a></li>
-                <li><a href="{{ site.baseurl }}/#expertise">Expertise</a></li>
-                <li><a href="{{ site.baseurl }}/blog/">Writing</a></li>
-                <li><a href="{{ site.baseurl }}/#experience">Journey</a></li>
-                <li><a href="{{ site.baseurl }}/#contact">Contact</a></li>
-            </ul>
-            <button class="nav-toggle" aria-label="Toggle menu" aria-expanded="false"><i class="fas fa-bars"></i></button>
+        <div class="nav-in">
+            <a href="{{ site.baseurl }}/" class="brand">Huzefa<b style="color:var(--muted)">.</b></a>
+            <div class="nav-links">
+                <a href="{{ site.baseurl }}/portfolio">Portfolio</a>
+                <a href="{{ site.baseurl }}/blog/">Writing</a>
+                <a href="{{ site.baseurl }}/">Card</a>
+            </div>
         </div>
     </nav>
 
-    <!-- Main Content -->
     <main id="main-content" role="main">
         {{ content }}
     </main>
 
-    <!-- Footer -->
     <footer class="footer">
         <div class="container">
-            <div class="footer-top">
-                <div>
-                    <div class="footer-logo">Huzefa Nalkheda Wala</div>
-                    <p class="footer-tag">AI Product Engineer · Medical AI Researcher</p>
+            <div>
+                <div class="footer-logo">Huzefa Nalkheda Wala</div>
+                <p class="footer-tag">AI Growth Engineer · Dubai</p>
+            </div>
+            <div class="footer-cols">
+                <div class="footer-col">
+                    <h4>Explore</h4>
+                    <a href="{{ site.baseurl }}/">Card</a>
+                    <a href="{{ site.baseurl }}/portfolio">Portfolio</a>
+                    <a href="{{ site.baseurl }}/blog/">Writing</a>
                 </div>
-                <div class="footer-cols">
-                    <div class="footer-col">
-                        <h4>Explore</h4>
-                        <a href="{{ site.baseurl }}/#about">About</a>
-                        <a href="{{ site.baseurl }}/#work">Work</a>
-                        <a href="{{ site.baseurl }}/#expertise">Expertise</a>
-                        <a href="{{ site.baseurl }}/blog/">Writing</a>
-                    </div>
-                    <div class="footer-col">
-                        <h4>Connect</h4>
-                        <a href="https://github.com/huzaifa525" target="_blank" rel="noopener noreferrer">GitHub</a>
-                        <a href="https://www.linkedin.com/in/huzefanalkheda/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-                        <a href="https://huggingface.co/huzaifa525" target="_blank" rel="noopener noreferrer">Hugging Face</a>
-                    </div>
-                    <div class="footer-col">
-                        <h4>Resources</h4>
-                        <a href="{{ site.baseurl }}/feed.xml">RSS Feed</a>
-                        <a href="https://medium.com/@huzefanalkheda" target="_blank" rel="noopener noreferrer">Medium</a>
-                        <a href="mailto:huzaifanalkhedaemp@gmail.com">Email</a>
-                    </div>
+                <div class="footer-col">
+                    <h4>Connect</h4>
+                    <a href="https://www.linkedin.com/in/huzefanalkheda/" target="_blank" rel="noopener">LinkedIn</a>
+                    <a href="https://github.com/huzaifa525" target="_blank" rel="noopener">GitHub</a>
+                    <a href="https://huggingface.co/huzaifa525" target="_blank" rel="noopener">Hugging Face</a>
+                </div>
+                <div class="footer-col">
+                    <h4>Resources</h4>
+                    <a href="{{ site.baseurl }}/feed.xml">RSS Feed</a>
+                    <a href="https://huzefanalkheda.medium.com/" target="_blank" rel="noopener">Medium</a>
+                    <a href="mailto:huzaifanalkhedaemp@gmail.com">Email</a>
                 </div>
             </div>
             <div class="footer-bottom">
-                <p>&copy; 2025 Huzefa Nalkheda Wala. All rights reserved.</p>
-                <p>Built with intent — LLMs · RAG · Healthcare AI</p>
+                <span>© 2026 Huzefa Nalkheda Wala</span>
+                <span>India → Dubai · Still building</span>
             </div>
         </div>
     </footer>
 
-    <!-- Scripts -->
-    <script src="{{ site.baseurl }}/portfolio.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             if (window.hljs) { document.querySelectorAll('pre code').forEach(function (b) { hljs.highlightElement(b); }); }

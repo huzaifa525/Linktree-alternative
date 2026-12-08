@@ -186,7 +186,7 @@ responsive_image:
 # Structured author information for AI citations
 author_details:
   name: "Huzefa Nalkheda Wala"
-  role: "AI Product Engineer"
+  role: "AI Growth Engineer"
   organization: "CleverFlow"
   expertise:
     - "Large Language Models (LLaMA, LoRA/QLoRA fine-tuning)"
