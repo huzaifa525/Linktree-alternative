@@ -3,11 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-NXQHDNX2"></script>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-YT9VWJT7P5"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
+  gtag('config', 'G-YT9VWJT7P5');
 </script>
 <title>Huzefa Nalkheda Wala — AI Growth Engineer</title>
 <meta name="description" content="AI Growth Engineer in Dubai. From a college medical-device patent to open-source medical LLMs to full-stack AI products — I build the whole thing.">
@@ -452,7 +454,7 @@ html.js .reveal.in{opacity:1;transform:none}
   document.documentElement.classList.add("js");
 
   /* analytics events -> dataLayer (GTM) */
-  function track(ev,extra){try{(window.dataLayer=window.dataLayer||[]).push(Object.assign({event:ev},extra||{}));}catch(e){}}
+  function track(ev,extra){try{if(window.gtag)gtag("event",ev,extra||{});}catch(e){}}
   document.querySelectorAll(".btn").forEach(function(b){b.addEventListener("click",function(){track("portfolio_cta",{label:(b.textContent||"").trim()});});});
   document.querySelectorAll(".link").forEach(function(a){a.addEventListener("click",function(){var n=a.querySelector(".lname");track("portfolio_social",{link:n?n.textContent.trim():""});});});
 

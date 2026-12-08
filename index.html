@@ -3,11 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-NXQHDNX2"></script>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-YT9VWJT7P5"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
+  gtag('config', 'G-YT9VWJT7P5');
 </script>
 <title>Huzefa Nalkheda Wala — AI Growth Engineer</title>
 <meta name="description" content="Huzefa Nalkheda Wala — AI Growth Engineer in Dubai. Building production-scale AI, end to end. Save my contact or explore my work.">
@@ -225,7 +227,7 @@ a{color:inherit;text-decoration:none}
   var reduce=matchMedia("(prefers-reduced-motion:reduce)").matches;
 
   /* analytics events -> dataLayer (GTM) */
-  function track(ev,extra){try{(window.dataLayer=window.dataLayer||[]).push(Object.assign({event:ev},extra||{}));}catch(e){}}
+  function track(ev,extra){try{if(window.gtag)gtag("event",ev,extra||{});}catch(e){}}
   document.querySelectorAll(".row").forEach(function(a){a.addEventListener("click",function(){var n=a.querySelector(".l1");track("card_link_click",{link:n?n.textContent.trim():""});});});
 
   document.getElementById("wa").href="https://wa.me/"+ME.phone.replace(/[^0-9]/g,"");
